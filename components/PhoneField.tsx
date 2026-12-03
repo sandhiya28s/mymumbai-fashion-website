@@ -11,14 +11,14 @@ const countryCodes = [
 
 export default function PhoneField() {
   return (
-    <label className="min-w-0 text-sm font-semibold">
+    <label className="block min-w-0 text-sm font-semibold">
       Phone No *
-      <div className="mt-2 flex w-full rounded border border-black/15 focus-within:ring-2 focus-within:ring-[var(--gold)]">
+      <div className="mt-2 flex w-full min-w-0 rounded border border-black/15 focus-within:ring-2 focus-within:ring-[var(--gold)]">
         <select
           name="countryCode"
           aria-label="Country calling code"
           defaultValue="+60"
-          className="max-w-36 rounded-l bg-[var(--ivory)] px-2 py-3 text-sm"
+          className="w-[112px] shrink-0 rounded-l bg-[var(--ivory)] px-2 py-3 text-xs sm:w-36 sm:text-sm"
         >
           {countryCodes.map(({ country, code, dialCode }) => (
             <option key={code} value={dialCode}>{code} {dialCode} ({country})</option>
@@ -29,7 +29,7 @@ export default function PhoneField() {
           name="phone"
           type="tel"
           autoComplete="tel-national"
-          className="min-w-0 flex-1 rounded-r px-3 py-3 outline-none"
+          className="w-0 min-w-0 flex-1 rounded-r px-3 py-3 text-sm outline-none"
         />
       </div>
     </label>
