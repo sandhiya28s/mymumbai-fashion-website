@@ -872,3 +872,140 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   html { scroll-behavior:auto; }
   *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
 }
+@media (max-width: 767px) {
+  .header-announcement-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+
+  .announcement-message {
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .announcement-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 12px;
+    width: 100%;
+    font-size: 11px;
+  }
+
+  .announcement-address {
+    display: none;
+  }
+
+  .announcement-login {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .home-contact-section {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 24px 14px;
+    overflow: visible;
+  }
+
+  .home-contact-section form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .home-contact-section form label {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .home-contact-section input,
+  .home-contact-section textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* Keep country code and phone number side by side */
+  .home-contact-section select {
+    width: auto;
+    max-width: 112px;
+    min-width: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+
+  .home-contact-section button {
+    width: 100%;
+  }
+}
+
+/* Mobile top announcement bar */
+@media (max-width: 767px) {
+  .header-announcement-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .announcement-message {
+    justify-content: center;
+    width: 100%;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .announcement-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 14px;
+    width: 100%;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  /* Show phone and email */
+  .announcement-detail-link {
+    display: inline-flex;
+    min-height: 28px;
+    white-space: nowrap;
+  }
+
+  /* Show store address */
+  .announcement-address {
+    display: inline-flex;
+    justify-content: center;
+    width: 100%;
+    min-height: auto;
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  /* Show Admin Login */
+  .announcement-login {
+    display: inline-flex;
+    min-height: 28px;
+    white-space: nowrap;
+  }
+}
