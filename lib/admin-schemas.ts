@@ -44,6 +44,10 @@ const nullableText = (max: number) => z.preprocess(
 const productFieldsSchema = z.object({
   name: z.string().trim().min(1).max(240),
   slug,
+  sku: z.preprocess(
+    (value) => value === "" ? null : value,
+    z.string().trim().max(120).nullable().optional(),
+  ),
   categoryId: z.string().uuid(),
   description: z.string().trim().max(10000),
   price,

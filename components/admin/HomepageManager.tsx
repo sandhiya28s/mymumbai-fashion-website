@@ -26,6 +26,7 @@ type Props = {
 
 const typeLabels: Record<HomepageSectionType, string> = {
   hero: "Hero",
+  reasons: "Why choose us",
   story: "Store story",
   categories: "Category grid",
   products: "Product collection",
