@@ -1,0 +1,3 @@
+ALTER TABLE products ADD COLUMN IF NOT EXISTS ribbon text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS source_url text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS sort_order integer NOT NULL DEFAULT 0;

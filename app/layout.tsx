@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { Playfair_Display, Poppins } from "next/font/google";
+import "./globals.css";
+import Header from "@/components/header/Header";
+import Footer from "@/components/Footer";
+import WhatsAppButton from "@/components/WhatsAppButton";
+import { CartProvider } from "@/components/cart/CartProvider";
+import CartDrawer from "@/components/cart/CartDrawer";
+
+const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"] });
+const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["400","500","600","700"] });
+
+export const metadata: Metadata = {
+  title: "Textile wholesale | MyMumbai Fashion & Designs | Ampang",
+  description: "My Mumbai Fashion & Designs is a Wholesale & retail showroom for Textile, Artificial Jewels, Silver, Copper, Brass items, Cash & Carry, Tailoring, Florist, Pooja Items, Herbal Product & Cosmetic product, Textile wholesale, Rayon kutis, printed kurtis",
+  keywords: ["Indian textile", "Wholesale"],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body className={`${playfair.variable} ${poppins.variable}`}>
+      <CartProvider>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
+        <WhatsAppButton />
+        <CartDrawer />
+      </CartProvider>
+      </body>
+    </html>
+  );
+}

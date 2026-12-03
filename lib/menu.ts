@@ -1,0 +1,25 @@
+export type MenuItem = { name: string; slug: string; children: MenuItem[] };
+
+export const fallbackMenu: MenuItem[] = [
+  { name: "Home", slug: "", children: [] },
+  { name: "Engagement Tray", slug: "engagement-tray", children: [] },
+  { name: "Women Wear", slug: "women-wear", children: ["Anarkali Dresses","Kurtis","Unstitch Suit Material","Readymade Suit","Wedding Saree","Kaanchipuram Pattu","Cotton Saree","Silk Saree","Chiffon Saree","Designer Saree","Tussar Silk","Lehengas","Ready-Made Blouse","Blouse Unstitch Material","Patiala Pant","Legging","Promo Legging","Cotton Silk Saree","Women Shirt","Nighty","Punjabi Suit"].map(name => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Gents Wear", slug: "gents-wear", children: ["Kather Shirts","Jippa","Men Sherwani","Gents Modi Suits","Kurta","Vesthi"].map(name => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Kids Wear", slug: "kids-wear", children: ["Kid's Lehengas","Kid's Kurta","Kids Kurtis","Kid's Jippa","Kid's Suit","Kid Gown","Kids Sherwani"].map(name => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Accessories", slug: "accessories", children: ["Choker","Earring","Sandal","Watch","Clutches","Bangles","Bracelet","Hair Accessories","Pottu"].map(name => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Organic Item", slug: "organic-item", children: ["Organic Plate"].map(name => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Silver/Brass Item", slug: "silver-brass-item", children: ["Brass Item","Blender"].map(name => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Grocery", slug: "grocery", children: ["Prayer Item","Cash & Carry"].map(name => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Copper Item", slug: "copper-item", children: [] },
+  { name: "Tailoring", slug: "tailoring", children: ["Blouse","Readymade Saree","Stitching","Ladies Kurtis","Punjabi Suits","Lehenga","Gents Kurta","Shirt","Pant","Dhoti","Blouse Padding","Latkan","Lining","Polyester Material","Thread"].map(name => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Home Deco", slug: "home-deco", children: ["Satin Material","Artificial Flower","Wording","Rangoli Kolam","Door Gift","Engagement Tray","Artificial Maalai"].map(name => ({ name, slug: name === "Engagement Tray" ? "home-deco-engagement-tray" : name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Cosmetic", slug: "cosmetic", children: [] },
+  { name: "Garlands", slug: "garlands", children: ["Wedding Garlands","Engagement Garlands","Bangle Ceremony Garlands","Prayer Garlands","Kondai Malai","Tray Decoration","Coconut Decoration","Stand Bouquet"].map(name => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), children: [] })) },
+  { name: "Additional Service", slug: "additional-service", children: [] },
+  { name: "Book Online", slug: "book-online", children: [] },
+  { name: "Buy Now", slug: "buy-now", children: [] },
+  { name: "Blog", slug: "blog", children: [] },
+  { name: "Login", slug: "login", children: [] },
+  { name: "Shop", slug: "shop", children: [] },
+  { name: "Services", slug: "services", children: [] },
+];
