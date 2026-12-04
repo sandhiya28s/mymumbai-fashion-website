@@ -4,29 +4,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import type { MenuCategory } from "@/lib/getMenu";
-
-const fixedLinks = [
-  { label: "Additional Service", href: "/additional-service" },
-  { label: "Book Online", href: "/book-online" },
-  { label: "Buy Now", href: "/buy-now" },
-  { label: "Blog", href: "/blog" },
-  { label: "Admin Login", href: "/login" },
-  { label: "Shop", href: "/shop" },
-  { label: "Services", href: "/services" },
-];
+import { Phone, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import type { TopNavItem } from "@/lib/navigation-config";
 
 type Props = {
-  categories: MenuCategory[];
+  navItems: TopNavItem[];
   open: boolean;
   onClose: () => void;
 };
 
-export default function MobileDrawer({ categories, open, onClose }: Props) {
+function isNavItemActive(item: TopNavItem, pathname: string): boolean {
+  if (pathname === item.href) return true;
+  return item.matchSlugs?.some((slug) => pathname === `/${slug}`) ?? false;
+}
+
+export default function MobileDrawer({ navItems, open, onClose }: Props) {
   const pathname = usePathname();
-  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
@@ -41,9 +35,8 @@ export default function MobileDrawer({ categories, open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    restoreFocusRef.current = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
+    restoreFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     drawerRef.current?.querySelector<HTMLButtonElement>(".mobile-drawer-close")?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -89,7 +82,7 @@ export default function MobileDrawer({ categories, open, onClose }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+          transition={{ duration: 0.16 }}
         >
           <button
             type="button"
@@ -97,6 +90,7 @@ export default function MobileDrawer({ categories, open, onClose }: Props) {
             onClick={onClose}
             className="mobile-drawer-scrim absolute inset-0 h-full w-full"
           />
+
           <motion.aside
             ref={drawerRef}
             id="mobile-navigation"
@@ -107,18 +101,25 @@ export default function MobileDrawer({ categories, open, onClose }: Props) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="mobile-drawer-panel absolute right-0 top-0 flex h-full w-[min(92vw,440px)] flex-col"
+            className="mobile-drawer-panel absolute right-0 top-0 flex h-full w-[min(92vw,400px)] max-w-full flex-col overflow-x-hidden"
           >
-            <div className="mobile-drawer-header flex min-h-[82px] items-center justify-between px-5">
+            <div className="mobile-drawer-header flex min-h-[78px] items-center justify-between px-5">
               <Link
                 href="/"
                 onClick={onClose}
                 aria-label="MyMumbai Fashion & Designs Home"
                 className="mobile-drawer-brand"
               >
-                <Image src="/logo.png" alt="MyMumbai Fashion & Designs" width={160} height={68} priority />
+                <Image
+                  src="/logo.png"
+                  alt="MyMumbai Fashion & Designs"
+                  width={148}
+                  height={62}
+                  priority
+                />
                 <span>Where Fashion Makes A Difference</span>
               </Link>
+
               <button
                 type="button"
                 onClick={onClose}
@@ -129,101 +130,48 @@ export default function MobileDrawer({ categories, open, onClose }: Props) {
               </button>
             </div>
 
-            <nav aria-label="Mobile menu" className="mobile-drawer-links min-h-0 flex-1 overflow-y-auto px-5">
-              <Link
-                href="/"
-                onClick={onClose}
-                className="mobile-nav-link flex min-h-11 items-center"
-                data-active={pathname === "/" || undefined}
-                aria-current={pathname === "/" ? "page" : undefined}
-              >
-                Home
-              </Link>
-              {categories.map((category) => {
-                const isExpanded = expandedCategory === category.id;
-                const isActive =
-                  pathname === `/${category.slug}` ||
-                  category.children.some((child) => pathname === `/${child.slug}`);
-                const panelId = `mobile-category-${category.id}`;
+            <nav
+              aria-label="Mobile menu"
+              className="mobile-drawer-links min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-5 py-2"
+            >
+              {navItems.map((item) => {
+                const isActive = isNavItemActive(item, pathname);
                 return (
-                  <div key={category.id} className="mobile-nav-category">
-                    <div className="mobile-nav-category-row flex min-h-11 items-center">
-                      <Link
-                        href={`/${category.slug}`}
-                        onClick={onClose}
-                        className="mobile-nav-link flex min-h-11 flex-1 items-center"
-                        data-active={isActive || undefined}
-                        aria-current={pathname === `/${category.slug}` ? "page" : undefined}
-                      >
-                        {category.name}
-                      </Link>
-                      {category.children.length > 0 && (
-                        <button
-                          type="button"
-                          aria-expanded={isExpanded}
-                          aria-controls={panelId}
-                          aria-label={`${isExpanded ? "Collapse" : "Expand"} ${category.name}`}
-                          onClick={() => setExpandedCategory(isExpanded ? null : category.id)}
-                          className="mobile-nav-expand grid min-h-11 min-w-11 place-items-center"
-                        >
-                          <ChevronDown
-                            className={`transition-transform ${isExpanded ? "rotate-180" : ""}`}
-                            size={18}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      )}
-                    </div>
-                    <AnimatePresence initial={false}>
-                      {isExpanded && (
-                        <motion.div
-                          id={panelId}
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.18 }}
-                          className="overflow-hidden pl-3"
-                        >
-                          {category.children.map((child) => {
-                            const isChildActive = pathname === `/${child.slug}`;
-                            return (
-                              <Link
-                                key={child.id}
-                                href={`/${child.slug}`}
-                                onClick={onClose}
-                                className="mobile-nav-sublink flex min-h-11 items-center"
-                                data-active={isChildActive || undefined}
-                                aria-current={isChildActive ? "page" : undefined}
-                              >
-                                {child.name}
-                              </Link>
-                            );
-                          })}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                  <div key={item.key} className="mobile-nav-category">
+                    <Link
+                      href={item.href}
+                      onClick={onClose}
+                      className="mobile-nav-link flex min-h-12 items-center justify-between px-1"
+                      data-active={isActive || undefined}
+                      aria-current={pathname === item.href ? "page" : undefined}
+                    >
+                      <span>{item.label}</span>
+                    </Link>
                   </div>
                 );
               })}
-              {fixedLinks.map((item) => (
+
+              <div className="mobile-drawer-quick-links mt-2 pt-2">
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  href="/login"
                   onClick={onClose}
-                  className="mobile-nav-link flex min-h-11 items-center"
-                  data-active={pathname === item.href || undefined}
-                  aria-current={pathname === item.href ? "page" : undefined}
+                  className="mobile-nav-link flex min-h-11 items-center px-1"
+                  data-active={pathname === "/login" || undefined}
                 >
-                  {item.label}
+                  Admin Login
                 </Link>
-              ))}
+              </div>
             </nav>
 
             <div className="mobile-drawer-contact shrink-0 p-5">
-              <a href="tel:0125610701" className="mobile-drawer-phone flex min-h-11 items-center">
-                012 561 0701
+              <a
+                href="tel:0125610701"
+                className="mobile-drawer-phone flex min-h-11 items-center gap-2"
+              >
+                <Phone size={15} aria-hidden="true" />
+                <span>012 561 0701</span>
               </a>
-              <p className="mobile-drawer-address py-2">
+              <p className="mobile-drawer-address py-1.5">
                 No 9, Avenue 3, Ampang Avenue, 68000 Ampang, Selangor
               </p>
               <Link

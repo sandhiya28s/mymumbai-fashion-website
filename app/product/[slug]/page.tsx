@@ -121,6 +121,7 @@ export default async function ProductPage({ params }: Props) {
               {product.stock > 0 ? "Available" : "Availability confirmed on enquiry"}
             </p>
             {product.description && <p className="mt-5 whitespace-pre-line leading-7">{product.description}</p>}
+            
             <ProductPurchase
               name={product.name}
               slug={slug}

@@ -3,12 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MotionConfig } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ChevronDown, MapPin, Menu, Phone } from "lucide-react";
 import { CartButton } from "@/components/cart/CartDrawer";
 import {
   KeyboardEvent,
-  MouseEvent,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -17,63 +16,62 @@ import {
   useState,
 } from "react";
 import type { MenuCategory } from "@/lib/getMenu";
-import MegaMenu from "./MegaMenu";
+import type { TopNavItem } from "@/lib/navigation-config";
 import MobileDrawer from "./MobileDrawer";
-
-const fixedLinks = [
-  { label: "Additional Service", href: "/additional-service" },
-  { label: "Book Online", href: "/book-online" },
-  { label: "Buy Now", href: "/buy-now" },
-  { label: "Blog", href: "/blog" },
-  { label: "Admin Login", href: "/login" },
-  { label: "Shop", href: "/shop" },
-  { label: "Services", href: "/services" },
-];
-
-type NavItem = {
-  key: string;
-  label: string;
-  href: string;
-  category?: MenuCategory;
-};
+import ThemeToggle from "./ThemeToggle";
 
 type Props = {
+  navItems: TopNavItem[];
   categories: MenuCategory[];
 };
 
-const navLinkClass = "header-nav-link";
+const MOBILE_NAV_SCROLL_KEY = "mobile-category-scroll";
 
 type SubcategoryNavigationProps = {
   category: MenuCategory;
   pathname: string;
 };
 
-function SubcategoryNavigation({ category, pathname }: SubcategoryNavigationProps) {
-  const [visibleCount, setVisibleCount] = useState(category.children.length + 1);
+function SubcategoryNavigation({
+  category,
+  pathname,
+}: SubcategoryNavigationProps) {
+  const [visibleCount, setVisibleCount] = useState(
+    category.children.length + 1,
+  );
   const [isOpen, setIsOpen] = useState(false);
+
   const navigationRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const moreMeasureRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const items = useMemo(() => [
-    {
-      id: category.id,
-      name: `All ${category.name}`,
-      href: `/${category.slug}`,
-      active: !category.children.some((child) => pathname === `/${child.slug}`),
-    },
-    ...category.children.map((child) => ({
-      ...child,
-      href: `/${child.slug}`,
-      active: pathname === `/${child.slug}`,
-    })),
-  ], [category, pathname]);
+  const items = useMemo(
+    () => [
+      {
+        id: category.id,
+        name: `All ${category.name}`,
+        href: `/${category.slug}`,
+        active: !category.children.some(
+          (child) => pathname === `/${child.slug}`,
+        ),
+      },
+      ...category.children.map((child) => ({
+        ...child,
+        href: `/${child.slug}`,
+        active: pathname === `/${child.slug}`,
+      })),
+    ],
+    [category, pathname],
+  );
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !navigationRef.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !navigationRef.current?.contains(event.target)
+      ) {
         setIsOpen(false);
       }
     }
@@ -86,6 +84,7 @@ function SubcategoryNavigation({ category, pathname }: SubcategoryNavigationProp
 
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
@@ -95,19 +94,29 @@ function SubcategoryNavigation({ category, pathname }: SubcategoryNavigationProp
   useLayoutEffect(() => {
     const navigation = navigationRef.current;
     const measure = measureRef.current;
+
     if (!navigation || !measure) return;
 
     const updateVisibleCount = () => {
       const styles = getComputedStyle(navigation);
-      const availableWidth = navigation.clientWidth -
+
+      const availableWidth =
+        navigation.clientWidth -
         Number.parseFloat(styles.paddingLeft) -
         Number.parseFloat(styles.paddingRight);
+
       const widths = Array.from(measure.children).map((child) =>
         child.getBoundingClientRect().width,
       );
-      const gap = Number.parseFloat(getComputedStyle(measure).columnGap) || 0;
-      const moreWidth = moreMeasureRef.current?.getBoundingClientRect().width ?? 92;
-      const totalWidth = widths.reduce((total, width) => total + width, 0) +
+
+      const gap =
+        Number.parseFloat(getComputedStyle(measure).columnGap) || 0;
+
+      const moreWidth =
+        moreMeasureRef.current?.getBoundingClientRect().width ?? 92;
+
+      const totalWidth =
+        widths.reduce((total, width) => total + width, 0) +
         gap * Math.max(widths.length - 1, 0);
 
       if (totalWidth <= availableWidth) {
@@ -117,20 +126,25 @@ function SubcategoryNavigation({ category, pathname }: SubcategoryNavigationProp
 
       let usedWidth = 0;
       let count = 0;
+
       for (const width of widths) {
         const nextWidth = usedWidth + (count > 0 ? gap : 0) + width;
         if (nextWidth + gap + moreWidth > availableWidth) break;
         usedWidth = nextWidth;
         count += 1;
       }
+
       setVisibleCount(count);
     };
 
     updateVisibleCount();
+
     const observer = new ResizeObserver(updateVisibleCount);
     observer.observe(navigation);
     observer.observe(measure);
+
     void document.fonts?.ready.then(updateVisibleCount);
+
     return () => observer.disconnect();
   }, [items]);
 
@@ -138,7 +152,10 @@ function SubcategoryNavigation({ category, pathname }: SubcategoryNavigationProp
   const overflowItems = items.slice(visibleCount);
 
   return (
-    <nav aria-label={`${category.name} subcategories`} className="subcategory-navigation">
+    <nav
+      aria-label={`${category.name} subcategories`}
+      className="subcategory-navigation"
+    >
       <div ref={navigationRef} className="subcategory-navigation-inner">
         <div className="subcategory-visible-pills">
           {visibleItems.map((item) => (
@@ -153,6 +170,7 @@ function SubcategoryNavigation({ category, pathname }: SubcategoryNavigationProp
             </Link>
           ))}
         </div>
+
         {overflowItems.length > 0 && (
           <div className="subcategory-more-container">
             <button
@@ -162,22 +180,33 @@ function SubcategoryNavigation({ category, pathname }: SubcategoryNavigationProp
               aria-haspopup="menu"
               aria-expanded={isOpen}
               aria-controls={`subcategory-more-${category.slug}`}
-              data-active={overflowItems.some((item) => item.active) || undefined}
+              data-active={
+                overflowItems.some((item) => item.active) || undefined
+              }
               onClick={() => setIsOpen((open) => !open)}
               onKeyDown={(event) => {
                 if (event.key !== "ArrowDown") return;
                 event.preventDefault();
                 setIsOpen(true);
-                window.setTimeout(() => menuRef.current?.querySelector<HTMLAnchorElement>("a[href]")?.focus(), 0);
+                window.setTimeout(
+                  () =>
+                    menuRef.current
+                      ?.querySelector<HTMLAnchorElement>("a[href]")
+                      ?.focus(),
+                  0,
+                );
               }}
             >
-              MORE...
+              MORE
               <ChevronDown
                 size={14}
                 aria-hidden="true"
-                className={`shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                className={`shrink-0 transition-transform ${
+                  isOpen ? "rotate-180" : ""
+                }`}
               />
             </button>
+
             {isOpen && (
               <div
                 ref={menuRef}
@@ -202,83 +231,148 @@ function SubcategoryNavigation({ category, pathname }: SubcategoryNavigationProp
             )}
           </div>
         )}
-        <div ref={measureRef} aria-hidden="true" className="subcategory-measure">
+
+        <div
+          ref={measureRef}
+          aria-hidden="true"
+          className="subcategory-measure"
+        >
           {items.map((item) => (
-            <span key={item.id} className="subcategory-pill">{item.name}</span>
+            <span key={item.id} className="subcategory-pill">
+              {item.name}
+            </span>
           ))}
         </div>
-        <button ref={moreMeasureRef} aria-hidden="true" tabIndex={-1} className="subcategory-more-button subcategory-more-measure">
-          MORE...<ChevronDown size={14} aria-hidden="true" />
+
+        <button
+          ref={moreMeasureRef}
+          type="button"
+          aria-hidden="true"
+          tabIndex={-1}
+          className="subcategory-more-button subcategory-more-measure"
+        >
+          MORE
+          <ChevronDown size={14} aria-hidden="true" />
         </button>
       </div>
     </nav>
   );
 }
 
-export default function NavClient({ categories }: Props) {
+function isTopNavItemActive(item: TopNavItem, pathname: string): boolean {
+  if (pathname === item.href) return true;
+  return item.matchSlugs?.some((slug) => pathname === `/${slug}`) ?? false;
+}
+
+export default function NavClient({ navItems, categories }: Props) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const updateScroll = () => setScrolled(window.scrollY > 40);
+    const updateScroll = () => {
+      setScrolled(window.scrollY > 36);
+    };
+
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
-  return <NavContent key={pathname} categories={categories} pathname={pathname} scrolled={scrolled} />;
+  return (
+    <NavContent
+      navItems={navItems}
+      categories={categories}
+      pathname={pathname}
+      scrolled={scrolled}
+    />
+  );
 }
 
-function NavContent({ categories, pathname, scrolled }: Props & { pathname: string; scrolled: boolean }) {
-  const [openCategory, setOpenCategory] = useState<string | null>(null);
-  const [moreOpen, setMoreOpen] = useState(false);
+function NavContent({
+  navItems,
+  categories,
+  pathname,
+  scrolled,
+}: Props & { pathname: string; scrolled: boolean }) {
+  const [openDropdownKey, setOpenDropdownKey] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(categories.length + 1 + fixedLinks.length);
+
   const rootRef = useRef<HTMLDivElement>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
-  const moreMeasureRef = useRef<HTMLSpanElement>(null);
-  const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
+  const mobileCategoryNavRef = useRef<HTMLElement>(null);
+  const triggerRefs = useRef(new Map<string, HTMLElement>());
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const items = useMemo<NavItem[]>(() => [
-    { key: "home", label: "Home", href: "/" },
-    ...categories.map((category) => ({
-      key: category.id,
-      label: category.name,
-      href: `/${category.slug}`,
-      category,
-    })),
-    ...fixedLinks.map((item) => ({ key: item.href, label: item.label, href: item.href })),
-  ], [categories]);
+  useEffect(() => {
+    const nav = mobileCategoryNavRef.current;
+    if (!nav) return;
+
+    try {
+      const savedScroll = sessionStorage.getItem(MOBILE_NAV_SCROLL_KEY);
+      if (savedScroll !== null) {
+        nav.scrollLeft = Number(savedScroll);
+      }
+    } catch {
+      // Ignore storage unavailability.
+    }
+
+    const saveScrollPosition = () => {
+      try {
+        sessionStorage.setItem(MOBILE_NAV_SCROLL_KEY, String(nav.scrollLeft));
+      } catch {
+        // Ignore storage errors.
+      }
+    };
+
+    nav.addEventListener("scroll", saveScrollPosition, { passive: true });
+    return () => {
+      saveScrollPosition();
+      nav.removeEventListener("scroll", saveScrollPosition);
+    };
+  }, []);
 
   const cancelClose = useCallback(() => {
-    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = null;
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
   }, []);
 
   const scheduleClose = useCallback(() => {
     cancelClose();
-    closeTimerRef.current = setTimeout(() => setOpenCategory(null), 120);
+    closeTimerRef.current = setTimeout(() => {
+      setOpenDropdownKey(null);
+    }, 140);
   }, [cancelClose]);
 
-  const closeMobile = useCallback(() => setMobileOpen(false), []);
+  const closeDropdown = useCallback(() => {
+    cancelClose();
+    setOpenDropdownKey(null);
+  }, [cancelClose]);
 
-  useEffect(() => () => cancelClose(), [cancelClose]);
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false);
+  }, []);
+
+  useEffect(() => {
+    return () => cancelClose();
+  }, [cancelClose]);
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
-        setOpenCategory(null);
-        setMoreOpen(false);
+      if (
+        event.target instanceof Node &&
+        !rootRef.current?.contains(event.target)
+      ) {
+        setOpenDropdownKey(null);
       }
     }
 
     function handleEscape(event: globalThis.KeyboardEvent) {
       if (event.key !== "Escape") return;
-      if (openCategory) triggerRefs.current.get(openCategory)?.focus();
-      setOpenCategory(null);
-      setMoreOpen(false);
+      if (openDropdownKey) {
+        triggerRefs.current.get(openDropdownKey)?.focus();
+      }
+      setOpenDropdownKey(null);
       setMobileOpen(false);
     }
 
@@ -288,281 +382,205 @@ function NavContent({ categories, pathname, scrolled }: Props & { pathname: stri
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [openCategory]);
+  }, [openDropdownKey]);
 
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    const measure = measureRef.current;
-    if (!nav || !measure) return;
+  const openDropdown = useCallback(
+    (key: string) => {
+      cancelClose();
+      setOpenDropdownKey(key);
+    },
+    [cancelClose],
+  );
 
-    const updateVisibleCount = () => {
-      const availableWidth = nav.clientWidth;
-      if (availableWidth === 0) {
-        setVisibleCount(items.length);
-        return;
-      }
+  const toggleDropdown = useCallback(
+    (key: string) => {
+      cancelClose();
+      setOpenDropdownKey((current) => (current === key ? null : key));
+    },
+    [cancelClose],
+  );
 
-      const widths = Array.from(measure.children).map((child) =>
-        child.getBoundingClientRect().width,
-      );
-      const moreWidth = moreMeasureRef.current?.getBoundingClientRect().width ?? 80;
-      let usedWidth = 0;
-      let count = 0;
-
-      for (let index = 0; index < widths.length; index += 1) {
-        const remainingItems = widths.length - index - 1;
-        const reservedWidth = remainingItems > 0 ? moreWidth : 0;
-        if (usedWidth + widths[index] + reservedWidth > availableWidth) break;
-        usedWidth += widths[index];
-        count += 1;
-      }
-
-      setVisibleCount(count);
-    };
-
-    updateVisibleCount();
-    const observer = new ResizeObserver(updateVisibleCount);
-    observer.observe(nav);
-    observer.observe(measure);
-    void document.fonts?.ready.then(updateVisibleCount);
-    return () => observer.disconnect();
-  }, [items]);
-
-  const showMegaMenu = useCallback((slug: string) => {
-    cancelClose();
-    setMoreOpen(false);
-    setOpenCategory(slug);
-  }, [cancelClose]);
-
-  const toggleMegaMenu = useCallback((slug: string) => {
-    cancelClose();
-    setOpenCategory((current) => current === slug ? null : slug);
-  }, [cancelClose]);
-
-  function isActive(item: NavItem) {
-    if (pathname === item.href) return true;
-    return item.category?.children.some((child) => pathname === `/${child.slug}`) ?? false;
-  }
-
-  function handleItemClick(item: NavItem, event: MouseEvent<HTMLButtonElement>) {
-    event.preventDefault();
-    if (item.category) toggleMegaMenu(item.category.slug);
-  }
-
-  function handleTriggerKeyDown(item: NavItem, event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key !== "ArrowDown" || !item.category) return;
-    event.preventDefault();
-    showMegaMenu(item.category.slug);
-    window.setTimeout(() => {
-      document.getElementById(`mega-${item.category?.slug}`)?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
-    }, 0);
-  }
-
-  function renderItem(item: NavItem, inOverflow = false) {
-    const category = item.category;
-    const active = isActive(item);
-    const hasChildren = Boolean(category?.children.length);
-
-    if (category && hasChildren) {
-      const expanded = openCategory === category.slug;
-      return (
-        <div
-          key={item.key}
-          className="relative shrink-0"
-          onMouseEnter={() => showMegaMenu(category.slug)}
-          onMouseLeave={scheduleClose}
-        >
-          <button
-            ref={(element) => {
-              if (element) triggerRefs.current.set(category.slug, element);
-              else triggerRefs.current.delete(category.slug);
-            }}
-            type="button"
-            className={navLinkClass}
-            data-active={active || undefined}
-            aria-haspopup="true"
-            aria-expanded={expanded}
-            aria-controls={`mega-${category.slug}`}
-            onFocus={() => showMegaMenu(category.slug)}
-            onClick={(event) => {
-              handleItemClick(item, event);
-              if (inOverflow) setMoreOpen(false);
-            }}
-            onKeyDown={(event) => handleTriggerKeyDown(item, event)}
-            role={inOverflow ? "menuitem" : undefined}
-          >
-            {item.label}
-            <ChevronDown className={`ml-1 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} size={14} aria-hidden="true" />
-          </button>
-        </div>
-      );
+  function handleNavKeyDown(
+    _item: TopNavItem,
+    index: number,
+    event: KeyboardEvent<HTMLElement>,
+  ) {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      const nextItem =
+        navItems[(index + direction + navItems.length) % navItems.length];
+      triggerRefs.current.get(nextItem.key)?.focus();
     }
-
-    return (
-      <Link
-        key={item.key}
-        href={item.href}
-        className={navLinkClass}
-        data-active={active || undefined}
-        aria-current={pathname === item.href ? "page" : undefined}
-        role={inOverflow ? "menuitem" : undefined}
-        onClick={() => setMoreOpen(false)}
-      >
-        {item.label}
-      </Link>
-    );
   }
 
-  const overflowItems = items.slice(visibleCount);
-  const activeCategory = categories.find((category) => category.slug === openCategory) ?? null;
-  const currentCategory = categories.find((category) =>
-    pathname === `/${category.slug}` ||
-    category.children.some((child) => pathname === `/${child.slug}`),
-  ) ?? null;
-  const activeOverflow = overflowItems.some(isActive);
+  // Show sibling subcategory quick strip only when inside a leaf/child category page
+  // so parent landing pages stay focused on their visual subcategory grid.
+  const currentChildParent =
+    categories.find((category) =>
+      category.children.some((child) => pathname === `/${child.slug}`),
+    ) ?? null;
 
   return (
     <MotionConfig reducedMotion="user">
       <div ref={rootRef} className="site-header-shell relative">
+        {/* Announcement bar */}
         <div className="header-announcement">
           <div className="header-announcement-inner">
             <span className="announcement-message">
               <span className="announcement-mark" aria-hidden="true" />
               Where Fashion Makes A Difference
             </span>
+
             <div className="announcement-details">
-              <a href="tel:0125610701" className="announcement-detail-link">
-                <Phone size={14} aria-hidden="true" />
+              <a
+                href="tel:0125610701"
+                className="announcement-detail-link"
+              >
+                <Phone size={13} aria-hidden="true" />
                 <span>012 561 0701</span>
               </a>
+
               <span className="announcement-address">
-                <MapPin size={14} aria-hidden="true" />
-                <span>No 9, Avenue 3, Ampang Avenue, 68000 Ampang, Selangor</span>
+                <MapPin size={13} aria-hidden="true" />
+                <span>
+                  No 9, Avenue 3, Ampang Avenue, 68000 Ampang, Selangor
+                </span>
               </span>
-              <Link href="/login" className="announcement-login">Admin Login</Link>
+
+              <Link href="/login" className="announcement-login">
+                Admin Login
+              </Link>
             </div>
           </div>
         </div>
 
-        <div className="header-main-surface" data-scrolled={scrolled || undefined}>
-          <div className="header-main-inner mx-auto flex items-center gap-3 px-4 lg:px-6">
-            <Link href="/" className="flex shrink-0 items-center" aria-label="MyMumbai Fashion & Designs Home">
+        {/* Main header */}
+        <div
+          className="header-main-surface"
+          data-scrolled={scrolled || undefined}
+        >
+          <div className="header-main-inner mx-auto flex items-center gap-3 px-4 lg:gap-4 lg:px-6">
+            <Link
+              href="/"
+              onClick={closeDropdown}
+              className="flex shrink-0 items-center"
+              aria-label="MyMumbai Fashion & Designs Home"
+            >
               <Image
                 src="/logo.png"
                 alt="MyMumbai Fashion & Designs"
-                width={160}
-                height={68}
+                width={154}
+                height={65}
                 priority
                 className="header-logo object-contain"
               />
             </Link>
 
+            {/* Compact single-row desktop navigation with direct category links */}
             <nav
-              ref={navRef}
               aria-label="Main"
-              className="desktop-navigation hidden min-w-0 flex-1 lg:block"
-              onMouseLeave={scheduleClose}
+              className="desktop-navigation hidden min-w-0 flex-1 items-center justify-center lg:flex"
             >
-              <div className="flex min-w-0 items-center gap-0.5">
-                {items.slice(0, visibleCount).map((item) => renderItem(item))}
-                {overflowItems.length > 0 && (
-                  <div className="relative shrink-0">
-                    <button
-                      type="button"
-                      className={navLinkClass}
-                      data-active={moreOpen || activeOverflow || undefined}
-                      aria-haspopup="menu"
-                      aria-expanded={moreOpen}
-                      aria-controls="header-more-menu"
-                      onClick={() => {
-                        setOpenCategory(null);
-                        setMoreOpen((current) => !current);
+              <div className="desktop-nav-row flex items-center justify-center">
+                {navItems.map((item, index) => {
+                  const active = isTopNavItemActive(item, pathname);
+                  return (
+                    <Link
+                      key={item.key}
+                      ref={(element) => {
+                        if (element) {
+                          triggerRefs.current.set(item.key, element);
+                        } else {
+                          triggerRefs.current.delete(item.key);
+                        }
                       }}
+                      href={item.href}
+                      className="header-nav-link shrink-0"
+                      data-active={active || undefined}
+                      aria-current={pathname === item.href ? "page" : undefined}
+                      onKeyDown={(event) =>
+                        handleNavKeyDown(item, index, event)
+                      }
                     >
-                      More...
-                      <ChevronDown className={`ml-1 transition-transform ${moreOpen ? "rotate-180" : ""}`} size={14} aria-hidden="true" />
-                    </button>
-                    {moreOpen && (
-                      <div id="header-more-menu" role="menu" className="header-overflow-menu absolute right-0 top-full z-50 mt-2 max-h-[70vh] min-w-56 overflow-y-auto">
-                        {overflowItems.map((item) => renderItem(item, true))}
-                      </div>
-                    )}
-                  </div>
-                )}
+                      {item.label}
+                    </Link>
+                  );
+                })}
               </div>
-              <div ref={measureRef} aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-0 flex w-max opacity-0">
-                {items.map((item) => (
-                  <span key={item.key} className={`${navLinkClass} shrink-0`}>
-                    {item.label}
-                    {item.category?.children.length ? <ChevronDown className="ml-1 shrink-0" size={14} aria-hidden="true" /> : null}
-                  </span>
-                ))}
-              </div>
-              <span ref={moreMeasureRef} aria-hidden="true" className={`${navLinkClass} pointer-events-none absolute -left-[10000px] top-0 opacity-0`}>
-                More...<ChevronDown className="ml-1" size={14} aria-hidden="true" />
-              </span>
             </nav>
 
-            
-<div className="ml-auto flex shrink-0 items-center gap-3">
-  <Link href="/book-online" className="header-book-link hidden lg:inline-flex">
-    Book Online
-  </Link>
+            {/* Right utility actions */}
+            <div className="ml-auto flex shrink-0 items-center gap-2.5 sm:gap-3">
+              <Link
+                href="/book-online"
+                onClick={closeDropdown}
+                className="header-book-link hidden md:inline-flex"
+              >
+                Book Online
+              </Link>
 
-  
+              <ThemeToggle />
 
-<CartButton className="group relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-[var(--maroon)] bg-[#f3e4c8] px-4 py-2 text-sm font-semibold text-[var(--maroon)] shadow-sm transition-all duration-200 hover:border-[var(--maroon)] hover:bg-[var(--maroon)] hover:text-white hover:shadow-md" />
+              <CartButton className="group relative inline-flex h-[34px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-[var(--maroon)] bg-[#f3e4c8] px-2.5 py-1 text-xs font-semibold text-[var(--maroon)] shadow-sm transition-all duration-200 hover:border-[var(--maroon)] hover:bg-[var(--maroon)] hover:text-white hover:shadow-md" />
 
-
-
-  <button
-    type="button"
-    aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-    aria-expanded={mobileOpen}
-    aria-controls="mobile-navigation"
-    onClick={() => setMobileOpen(true)}
-    className="header-menu-toggle grid min-h-11 min-w-11 place-items-center lg:hidden"
-  >
-    <Menu size={23} strokeWidth={1.8} aria-hidden="true" />
-  </button>
-</div>
-
+              <button
+                type="button"
+                aria-label={
+                  mobileOpen ? "Close navigation" : "Open navigation"
+                }
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-navigation"
+                onClick={() => setMobileOpen(true)}
+                className="header-menu-toggle inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2.5 lg:hidden"
+              >
+                <Menu size={21} strokeWidth={1.8} aria-hidden="true" />
+                <span className="hidden text-xs font-semibold uppercase tracking-wider md:inline">
+                  Menu
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <nav aria-label="Browse categories" className="mobile-category-navigation lg:hidden">
+        {/* Tablet & Mobile direct horizontal quick-navigation */}
+        <nav
+          ref={mobileCategoryNavRef}
+          aria-label="Browse categories"
+          className="mobile-category-navigation block lg:hidden"
+        >
           <div className="mobile-category-navigation-inner">
-            <Link href="/" className="header-nav-link" data-active={pathname === "/" || undefined} aria-current={pathname === "/" ? "page" : undefined}>
-              Home
-            </Link>
-            {categories.map((category) => {
-              const active = pathname === `/${category.slug}` ||
-                category.children.some((child) => pathname === `/${child.slug}`);
+            {navItems.map((item) => {
+              const active = isTopNavItemActive(item, pathname);
               return (
                 <Link
-                  key={category.id}
-                  href={`/${category.slug}`}
+                  key={item.key}
+                  href={item.href}
                   className="header-nav-link"
                   data-active={active || undefined}
-                  aria-current={pathname === `/${category.slug}` ? "page" : undefined}
+                  aria-current={pathname === item.href ? "page" : undefined}
                 >
-                  {category.name}
+                  {item.label}
                 </Link>
               );
             })}
           </div>
         </nav>
 
-        {currentCategory && currentCategory.children.length > 0 && (
-          <SubcategoryNavigation category={currentCategory} pathname={pathname} />
+        {/* Sibling subcategory quick strip when viewing a leaf subcategory */}
+        {currentChildParent && currentChildParent.children.length > 0 && (
+          <SubcategoryNavigation
+            category={currentChildParent}
+            pathname={pathname}
+          />
         )}
 
-        <MegaMenu
-          category={activeCategory}
-          onMouseEnter={cancelClose}
-          onMouseLeave={scheduleClose}
+        {/* Mobile & Tablet compact navigation drawer */}
+        <MobileDrawer
+          navItems={navItems}
+          open={mobileOpen}
+          onClose={closeMobile}
         />
-        <MobileDrawer categories={categories} open={mobileOpen} onClose={closeMobile} />
       </div>
     </MotionConfig>
   );

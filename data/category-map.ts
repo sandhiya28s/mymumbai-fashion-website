@@ -81,7 +81,7 @@ export const CATEGORY_MAP = [
   ["Home Deco", "Wording", "/wording"],
   ["Home Deco", "Rangoli Kolam", "/rangoli-kolam"],
   ["Home Deco", "Door Gift", "/door-gift"],
-  ["Home Deco", "Engagement Tray", "/engagement-tray"],
+  
   ["Home Deco", "Artificial Maalai", "/artificial-maalai"],
   ["Cosmetic", null, "/cosmatic"],
   ["Garlands", null, "/garlands"],
