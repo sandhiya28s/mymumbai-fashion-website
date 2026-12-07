@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -26,8 +27,10 @@ export default function MobileDrawer({ navItems, open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) return;
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     return () => {
       document.body.style.overflow = previousOverflow;
     };
@@ -35,15 +38,22 @@ export default function MobileDrawer({ navItems, open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) return;
+
     restoreFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    drawerRef.current?.querySelector<HTMLButtonElement>(".mobile-drawer-close")?.focus();
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    drawerRef.current
+      ?.querySelector<HTMLButtonElement>(".mobile-drawer-close")
+      ?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         onClose();
         return;
       }
+
       if (event.key !== "Tab") return;
 
       const focusable = Array.from(
@@ -51,6 +61,7 @@ export default function MobileDrawer({ navItems, open, onClose }: Props) {
           'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ) ?? [],
       ).filter((element) => element.getClientRects().length > 0);
+
       if (!focusable.length) {
         event.preventDefault();
         return;
@@ -58,6 +69,7 @@ export default function MobileDrawer({ navItems, open, onClose }: Props) {
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
+
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -68,6 +80,7 @@ export default function MobileDrawer({ navItems, open, onClose }: Props) {
     }
 
     document.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       restoreFocusRef.current?.focus();
@@ -136,6 +149,7 @@ export default function MobileDrawer({ navItems, open, onClose }: Props) {
             >
               {navItems.map((item) => {
                 const isActive = isNavItemActive(item, pathname);
+
                 return (
                   <div key={item.key} className="mobile-nav-category">
                     <Link
@@ -143,7 +157,9 @@ export default function MobileDrawer({ navItems, open, onClose }: Props) {
                       onClick={onClose}
                       className="mobile-nav-link flex min-h-12 items-center justify-between px-1"
                       data-active={isActive || undefined}
-                      aria-current={pathname === item.href ? "page" : undefined}
+                      aria-current={
+                        pathname === item.href ? "page" : undefined
+                      }
                     >
                       <span>{item.label}</span>
                     </Link>
@@ -171,16 +187,10 @@ export default function MobileDrawer({ navItems, open, onClose }: Props) {
                 <Phone size={15} aria-hidden="true" />
                 <span>012 561 0701</span>
               </a>
+
               <p className="mobile-drawer-address py-1.5">
                 No 9, Avenue 3, Ampang Avenue, 68000 Ampang, Selangor
               </p>
-              <Link
-                href="/book-online"
-                onClick={onClose}
-                className="mobile-drawer-book mt-2 flex min-h-11 items-center justify-center"
-              >
-                Book Online
-              </Link>
             </div>
           </motion.aside>
         </motion.div>

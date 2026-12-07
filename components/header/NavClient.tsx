@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -129,7 +130,9 @@ function SubcategoryNavigation({
 
       for (const width of widths) {
         const nextWidth = usedWidth + (count > 0 ? gap : 0) + width;
+
         if (nextWidth + gap + moreWidth > availableWidth) break;
+
         usedWidth = nextWidth;
         count += 1;
       }
@@ -186,8 +189,10 @@ function SubcategoryNavigation({
               onClick={() => setIsOpen((open) => !open)}
               onKeyDown={(event) => {
                 if (event.key !== "ArrowDown") return;
+
                 event.preventDefault();
                 setIsOpen(true);
+
                 window.setTimeout(
                   () =>
                     menuRef.current
@@ -261,6 +266,7 @@ function SubcategoryNavigation({
 
 function isTopNavItemActive(item: TopNavItem, pathname: string): boolean {
   if (pathname === item.href) return true;
+
   return item.matchSlugs?.some((slug) => pathname === `/${slug}`) ?? false;
 }
 
@@ -274,7 +280,9 @@ export default function NavClient({ navItems, categories }: Props) {
     };
 
     updateScroll();
+
     window.addEventListener("scroll", updateScroll, { passive: true });
+
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
@@ -304,10 +312,12 @@ function NavContent({
 
   useEffect(() => {
     const nav = mobileCategoryNavRef.current;
+
     if (!nav) return;
 
     try {
       const savedScroll = sessionStorage.getItem(MOBILE_NAV_SCROLL_KEY);
+
       if (savedScroll !== null) {
         nav.scrollLeft = Number(savedScroll);
       }
@@ -317,13 +327,17 @@ function NavContent({
 
     const saveScrollPosition = () => {
       try {
-        sessionStorage.setItem(MOBILE_NAV_SCROLL_KEY, String(nav.scrollLeft));
+        sessionStorage.setItem(
+          MOBILE_NAV_SCROLL_KEY,
+          String(nav.scrollLeft),
+        );
       } catch {
         // Ignore storage errors.
       }
     };
 
     nav.addEventListener("scroll", saveScrollPosition, { passive: true });
+
     return () => {
       saveScrollPosition();
       nav.removeEventListener("scroll", saveScrollPosition);
@@ -339,6 +353,7 @@ function NavContent({
 
   const scheduleClose = useCallback(() => {
     cancelClose();
+
     closeTimerRef.current = setTimeout(() => {
       setOpenDropdownKey(null);
     }, 140);
@@ -369,15 +384,18 @@ function NavContent({
 
     function handleEscape(event: globalThis.KeyboardEvent) {
       if (event.key !== "Escape") return;
+
       if (openDropdownKey) {
         triggerRefs.current.get(openDropdownKey)?.focus();
       }
+
       setOpenDropdownKey(null);
       setMobileOpen(false);
     }
 
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleEscape);
+
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleEscape);
@@ -407,15 +425,16 @@ function NavContent({
   ) {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
+
       const direction = event.key === "ArrowRight" ? 1 : -1;
+
       const nextItem =
         navItems[(index + direction + navItems.length) % navItems.length];
+
       triggerRefs.current.get(nextItem.key)?.focus();
     }
   }
 
-  // Show sibling subcategory quick strip only when inside a leaf/child category page
-  // so parent landing pages stay focused on their visual subcategory grid.
   const currentChildParent =
     categories.find((category) =>
       category.children.some((child) => pathname === `/${child.slug}`),
@@ -447,10 +466,6 @@ function NavContent({
                   No 9, Avenue 3, Ampang Avenue, 68000 Ampang, Selangor
                 </span>
               </span>
-
-              <Link href="/login" className="announcement-login">
-                Admin Login
-              </Link>
             </div>
           </div>
         </div>
@@ -477,7 +492,7 @@ function NavContent({
               />
             </Link>
 
-            {/* Compact single-row desktop navigation with direct category links */}
+            {/* Desktop navigation */}
             <nav
               aria-label="Main"
               className="desktop-navigation hidden min-w-0 flex-1 items-center justify-center lg:flex"
@@ -485,6 +500,7 @@ function NavContent({
               <div className="desktop-nav-row flex items-center justify-center">
                 {navItems.map((item, index) => {
                   const active = isTopNavItemActive(item, pathname);
+
                   return (
                     <Link
                       key={item.key}
@@ -498,7 +514,9 @@ function NavContent({
                       href={item.href}
                       className="header-nav-link shrink-0"
                       data-active={active || undefined}
-                      aria-current={pathname === item.href ? "page" : undefined}
+                      aria-current={
+                        pathname === item.href ? "page" : undefined
+                      }
                       onKeyDown={(event) =>
                         handleNavKeyDown(item, index, event)
                       }
@@ -512,14 +530,6 @@ function NavContent({
 
             {/* Right utility actions */}
             <div className="ml-auto flex shrink-0 items-center gap-2.5 sm:gap-3">
-              <Link
-                href="/book-online"
-                onClick={closeDropdown}
-                className="header-book-link hidden md:inline-flex"
-              >
-                Book Online
-              </Link>
-
               <ThemeToggle />
 
               <CartButton className="group relative inline-flex h-[34px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-[var(--maroon)] bg-[#f3e4c8] px-2.5 py-1 text-xs font-semibold text-[var(--maroon)] shadow-sm transition-all duration-200 hover:border-[var(--maroon)] hover:bg-[var(--maroon)] hover:text-white hover:shadow-md" />
@@ -543,7 +553,7 @@ function NavContent({
           </div>
         </div>
 
-        {/* Tablet & Mobile direct horizontal quick-navigation */}
+        {/* Tablet & Mobile category navigation */}
         <nav
           ref={mobileCategoryNavRef}
           aria-label="Browse categories"
@@ -552,13 +562,16 @@ function NavContent({
           <div className="mobile-category-navigation-inner">
             {navItems.map((item) => {
               const active = isTopNavItemActive(item, pathname);
+
               return (
                 <Link
                   key={item.key}
                   href={item.href}
                   className="header-nav-link"
                   data-active={active || undefined}
-                  aria-current={pathname === item.href ? "page" : undefined}
+                  aria-current={
+                    pathname === item.href ? "page" : undefined
+                  }
                 >
                   {item.label}
                 </Link>
@@ -567,7 +580,7 @@ function NavContent({
           </div>
         </nav>
 
-        {/* Sibling subcategory quick strip when viewing a leaf subcategory */}
+        {/* Subcategory quick navigation */}
         {currentChildParent && currentChildParent.children.length > 0 && (
           <SubcategoryNavigation
             category={currentChildParent}
@@ -575,7 +588,7 @@ function NavContent({
           />
         )}
 
-        {/* Mobile & Tablet compact navigation drawer */}
+        {/* Mobile navigation drawer */}
         <MobileDrawer
           navItems={navItems}
           open={mobileOpen}

@@ -48,6 +48,7 @@ const productFieldsSchema = z.object({
     (value) => value === "" ? null : value,
     z.string().trim().max(120).nullable().optional(),
   ),
+  sizes: z.array(z.string().trim().min(1).max(40)).max(50),
   categoryId: z.string().uuid(),
   description: z.string().trim().max(10000),
   price,

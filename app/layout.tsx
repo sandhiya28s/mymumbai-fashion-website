@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
@@ -31,16 +32,22 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${poppins.variable} ${poppins.className}`}>
         <CartProvider>
-          <Header />
+          {/* Storefront header */}
+          <div id="storefront-shell">
+            <Header />
+          </div>
 
+          {/* Main page content */}
           <main id="main" className="w-full min-w-0">
             {children}
           </main>
 
-          <Footer />
-
-          <WhatsAppButton />
-          <CartDrawer />
+          {/* Storefront footer and floating components */}
+          <div id="storefront-footer">
+            <Footer />
+            <WhatsAppButton />
+            <CartDrawer />
+          </div>
         </CartProvider>
       </body>
     </html>

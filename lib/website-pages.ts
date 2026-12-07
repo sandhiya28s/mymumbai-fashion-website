@@ -1,4 +1,4 @@
-export const websitePageSlugs = ["additional-service", "services", "blog", "book-online"] as const;
+export const websitePageSlugs = ["additional-service", "services", "blog"] as const;
 export type WebsitePageSlug = (typeof websitePageSlugs)[number];
 export type WebsitePageSectionType = "text" | "image" | "gallery" | "cta" | "download";
 
@@ -6,7 +6,7 @@ export const websitePageOptions: { slug: WebsitePageSlug; label: string }[] = [
   { slug: "additional-service", label: "Additional Services" },
   { slug: "services", label: "Services" },
   { slug: "blog", label: "Blog" },
-  { slug: "book-online", label: "Book Online" },
+
 ];
 
 export type WebsitePageSection = {
@@ -45,18 +45,18 @@ const additionalServiceSections: WebsitePageSection[] = [
     sortOrder: 0,
   },
   {
-    id: "tailoring",
-    type: "cta",
-    heading: "Tailoring",
-    body: "Explore tailoring services for sarees, blouses, kurtis and traditional outfits.",
-    images: [],
-    buttonText: "Book an appointment",
-    href: "/book-online",
-    documentUrl: "",
-    documentLabel: "",
-    enabled: true,
-    sortOrder: 1,
-  },
+  id: "tailoring",
+  type: "text",
+  heading: "Tailoring",
+  body: "Explore tailoring services for sarees, blouses, kurtis and traditional outfits. Contact our showroom for details.",
+  images: [],
+  buttonText: "",
+  href: "",
+  documentUrl: "",
+  documentLabel: "",
+  enabled: true,
+  sortOrder: 1,
+},
   {
     id: "florist-pooja",
     type: "cta",

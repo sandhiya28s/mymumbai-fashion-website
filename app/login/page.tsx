@@ -13,7 +13,7 @@ export default async function LoginPage() {
   if ((await auth())?.user?.email) redirect("/admin");
 
   return (
-    <section className="mx-auto grid min-h-[65vh] max-w-6xl items-center px-4 py-12 sm:px-6 lg:grid-cols-[1fr_.85fr] lg:gap-16 lg:py-16">
+    <section className="login-page mx-auto grid min-h-[65vh] max-w-6xl items-center px-4 py-12 sm:px-6 lg:grid-cols-[1fr_.85fr] lg:gap-16 lg:py-16">
       <div className="mx-auto w-full max-w-lg">
         <Link href="/" className="text-sm font-medium text-[var(--maroon)] underline-offset-4 hover:underline">
           ← Return to MyMumbai

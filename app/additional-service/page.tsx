@@ -15,9 +15,7 @@ const services = [
   },
   {
     title: "Tailoring",
-    description: "Explore tailoring services for sarees, blouses, kurtis and traditional outfits.",
-    href: "/book-online",
-    link: "Book an appointment",
+    description: "Explore tailoring services for sarees, blouses, kurtis and traditional outfits. Contact our showroom for details.",
   },
   {
     title: "Florist and pooja items",

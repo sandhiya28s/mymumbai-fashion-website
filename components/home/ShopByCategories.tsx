@@ -38,7 +38,9 @@ export default function ShopByCategories({
           </Link>
         </div>
         <div className="home-category-grid">
-          {categories.map((category) => (
+          {categories
+  .filter((category) => category.slug !== "engagement-tray")
+  .map((category) => (
             <Link
               key={category.id}
               href={`/${category.slug}`}

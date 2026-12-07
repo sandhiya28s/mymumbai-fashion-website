@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -42,8 +43,15 @@ export default function CategoryLandingView({
 
   function buildUrl(nextPage: number, nextSort: CategorySort) {
     const params = new URLSearchParams();
-    if (nextSort !== "featured") params.set("sort", nextSort);
-    if (nextPage > 1) params.set("page", String(nextPage));
+
+    if (nextSort !== "featured") {
+      params.set("sort", nextSort);
+    }
+
+    if (nextPage > 1) {
+      params.set("page", String(nextPage));
+    }
+
     const qs = params.toString();
     return qs ? `${basePath}?${qs}` : basePath;
   }
@@ -61,49 +69,55 @@ export default function CategoryLandingView({
   return (
     <div className="category-landing-page">
       <div className="mx-auto max-w-7xl px-4 pb-6 pt-3 sm:px-6 sm:pb-8">
-        {/* Breadcrumb */}
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-3 flex flex-wrap items-center text-xs sm:text-sm text-[var(--charcoal)]/70"
-        >
-          <Link
-            href="/"
-            className="underline-offset-4 hover:text-[var(--maroon)] hover:underline"
-          >
-            Home
-          </Link>
-          {parentCategory && (
-            <>
-              <span aria-hidden="true" className="px-2">/</span>
-              <Link
-                href={`/${parentCategory.slug}`}
-                className="underline-offset-4 hover:text-[var(--maroon)] hover:underline"
-              >
-                {parentCategory.name}
-              </Link>
-            </>
-          )}
-          <span aria-hidden="true" className="px-2">/</span>
-          <span aria-current="page" className="font-medium text-[var(--maroon)]">
-            {category.name}
-          </span>
-        </nav>
 
-        {/* Category Hero Header: running line only */}
+        {/* BREADCRUMB */}
+        <nav
+  aria-label="Breadcrumb"
+  className="category-breadcrumb mb-3 flex flex-wrap items-center text-xs sm:text-sm"
+>
+  <Link href="/" className="category-breadcrumb-link">
+    Home
+  </Link>
+
+  {parentCategory && (
+    <>
+      <span className="category-breadcrumb-separator">/</span>
+      <Link
+        href={`/${parentCategory.slug}`}
+        className="category-breadcrumb-link"
+      >
+        {parentCategory.name}
+      </Link>
+    </>
+  )}
+
+  <span className="category-breadcrumb-separator">/</span>
+
+  <span aria-current="page" className="category-breadcrumb-current">
+    {category.name}
+  </span>
+</nav>
+
+        {/* CATEGORY HERO HEADER */}
         <header className="category-hero-card">
-          <HeroMarquee text={category.name} label={marqueeLabel} />
+          <HeroMarquee
+            text={category.name}
+            label={marqueeLabel}
+          />
 
           <h1 className="sr-only">{category.name}</h1>
-
-          
         </header>
 
-        {/* Visual Subcategory Discovery Grid */}
+        {/* VISUAL SUBCATEGORY DISCOVERY GRID */}
         {hasSubcategories && (
           <SubcategoryTileGrid
             tiles={subcategories}
             filterHref={shopFilterHref}
-            eyebrow={isCollectionsPage ? "Explore Departments" : "Shop by Category"}
+            eyebrow={
+              isCollectionsPage
+                ? "Explore Departments"
+                : "Shop by Category"
+            }
             heading={
               isCollectionsPage
                 ? "Browse All Collections"
@@ -112,7 +126,7 @@ export default function CategoryLandingView({
           />
         )}
 
-        {/* Product section (leaf categories only) */}
+        {/* PRODUCT SECTION */}
         {!hasSubcategories && (
           <section
             aria-labelledby="category-products-heading"
@@ -120,7 +134,10 @@ export default function CategoryLandingView({
           >
             <div className="category-products-toolbar">
               <div>
-                <p className="category-section-eyebrow">Shop Products</p>
+                <p className="category-section-eyebrow">
+                  Shop Products
+                </p>
+
                 <h2
                   id="category-products-heading"
                   className="category-section-title font-serif"
@@ -137,6 +154,7 @@ export default function CategoryLandingView({
                 >
                   {SORT_OPTIONS.map((option) => {
                     const active = sort === option.value;
+
                     return (
                       <Link
                         key={option.value}
@@ -170,6 +188,7 @@ export default function CategoryLandingView({
                           className="object-cover transition-transform duration-300 group-hover:scale-105"
                           placeholderLabel="Image coming soon"
                         />
+
                         {product.ribbon && (
                           <span className="category-product-ribbon">
                             {product.ribbon}
@@ -183,21 +202,31 @@ export default function CategoryLandingView({
                             {product.categoryName}
                           </p>
                         )}
-                        <h3 className="category-product-name">{product.name}</h3>
+
+                        <h3 className="category-product-name">
+                          {product.name}
+                        </h3>
+
                         <ProductPrice
                           price={product.price}
                           salePrice={product.salePrice}
                           className="category-product-price"
                         />
+
                         <p className="category-product-stock">
-                          {product.stock > 0 ? "In stock" : "Available on enquiry"}
+                          {product.stock > 0
+                            ? "In stock"
+                            : "Available on enquiry"}
                         </p>
+
                         <QuickAddToCartButton
                           sku={product.id}
                           slug={product.slug}
                           name={product.name}
                           image={product.images[0]}
-                          price={Number(product.salePrice ?? product.price ?? 0)}
+                          price={Number(
+                            product.salePrice ?? product.price ?? 0
+                          )}
                           disabled={product.stock <= 0}
                         />
                       </div>
@@ -224,10 +253,12 @@ export default function CategoryLandingView({
                 <p className="font-serif text-xl text-[var(--maroon)]">
                   Products are being added to this category.
                 </p>
+
                 <p className="mt-1.5 text-sm text-[var(--charcoal)]/70">
-                  Contact our Ampang showroom on 012 561 0701 or explore our full
-                  catalog.
+                  Contact our Ampang showroom on 012 561 0701 or explore
+                  our full catalog.
                 </p>
+
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
                   <Link
                     href="/shop"
@@ -235,24 +266,24 @@ export default function CategoryLandingView({
                   >
                     Browse the shop
                   </Link>
-                  <Link
-                    href="/book-online"
-                    className="inline-flex min-h-11 items-center rounded-md border border-[var(--maroon)] px-5 text-sm font-semibold text-[var(--maroon)] transition-colors hover:bg-[var(--ivory)]"
-                  >
-                    Enquire / Book Online
-                  </Link>
+
+                  
                 </div>
               </div>
             )}
           </section>
         )}
 
-        {/* Additional Category Gallery */}
+        {/* ADDITIONAL CATEGORY GALLERY */}
         {category.additionalImages.length > 0 && (
-          <section aria-label={`${category.name} gallery`} className="mt-12">
+          <section
+            aria-label={`${category.name} gallery`}
+            className="mt-12"
+          >
             <h2 className="mb-4 font-serif text-2xl font-semibold text-[var(--maroon)]">
               {category.name} Gallery
             </h2>
+
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
               {category.additionalImages.map((image, index) => (
                 <div

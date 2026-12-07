@@ -1,130 +1,315 @@
+
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import ImageUpload from "@/components/admin/ImageUpload";
-import MediaPicker from "@/components/admin/MediaPicker";
-import type { MediaAsset } from "@/lib/media";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import {
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  ImagePlus,
+  ArrowUpDown,
+  FolderOpen,
+} from "lucide-react";
 
-type CategoryOption = { id: string; name: string; parentId: string | null; isActive: boolean };
-type TileRecord = { id: string; label: string; categoryId: string | null; image: string | null; sortOrder: number };
-type Draft = Omit<TileRecord, "id">;
-const emptyDraft: Draft = { label: "", categoryId: null, image: null, sortOrder: 0 };
+type CategoryOption = {
+  id: string;
+  name: string;
+  parentId: string | null;
+  isActive: boolean;
+};
+
+type TileRecord = {
+  id: string;
+  label: string;
+  categoryId: string | null;
+  image: string | null;
+  sortOrder: number;
+};
 
 async function getError(response: Response) {
-  const body = await response.json().catch(() => ({})) as { error?: string };
+  const body = await response.json().catch(() => ({})) as {
+    error?: string;
+  };
+
   return body.error ?? `Request failed (${response.status}).`;
 }
 
-export default function TilesManager({ initialTiles, categories }: { initialTiles: TileRecord[]; categories: CategoryOption[] }) {
-  const [tiles, setTiles] = useState(initialTiles);
-  const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+export default function TilesManager({
+  initialTiles,
+  categories,
+}: {
+  initialTiles: TileRecord[];
+  categories: CategoryOption[];
+}) {
+  const [tiles, setTiles] = useState(
+    [...initialTiles].sort((a, b) => a.sortOrder - b.sortOrder),
+  );
+
+  const [search, setSearch] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  function selectMedia(asset: MediaAsset) {
-    if (asset.resourceType === "image") setDraft((current) => ({ ...current, image: asset.url }));
-  }
+  const inputClass =
+    "min-h-11 w-full rounded-lg border border-black/15 bg-white px-3 text-sm outline-none transition focus:border-[var(--maroon)] focus:ring-2 focus:ring-[var(--maroon)]/10";
 
-  function edit(tile: TileRecord) {
-    setEditingId(tile.id);
-    setDraft({ label: tile.label, categoryId: tile.categoryId, image: tile.image, sortOrder: tile.sortOrder });
-    setError("");
-    setNotice("");
-  }
+  const filteredTiles = useMemo(() => {
+    const query = search.trim().toLowerCase();
 
-  async function save(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const response = await fetch("/api/admin/tiles", {
-        method: editingId ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editingId ? { ...draft, id: editingId } : draft),
-      });
-      if (!response.ok) throw new Error(await getError(response));
-      const saved = await response.json() as TileRecord;
-      setTiles((current) => editingId
-        ? current.map((item) => item.id === saved.id ? saved : item)
-        : [...current, saved]);
-      setEditingId(saved.id);
-      setDraft({ label: saved.label, categoryId: saved.categoryId, image: saved.image, sortOrder: saved.sortOrder });
-      setNotice("Featured collection saved.");
-    } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Collection could not be saved.");
-    } finally {
-      setBusy(false);
-    }
+    return [...tiles]
+      .filter((tile) => tile.label.toLowerCase().includes(query))
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+  }, [tiles, search]);
+
+  function getCategoryName(categoryId: string | null) {
+    if (!categoryId) return "No category linked";
+
+    return (
+      categories.find((category) => category.id === categoryId)?.name ??
+      "Category unavailable"
+    );
   }
 
   async function remove(tile: TileRecord) {
-    if (!window.confirm(`Remove “${tile.label}” from featured collections? The image file will not be deleted.`)) return;
+    const confirmed = window.confirm(
+      `Remove "${tile.label}" from featured collections? The image file will not be deleted.`,
+    );
+
+    if (!confirmed) return;
+
+    setBusyId(tile.id);
     setError("");
+    setNotice("");
+
     try {
-      const response = await fetch(`/api/admin/tiles?id=${encodeURIComponent(tile.id)}`, { method: "DELETE" });
-      if (!response.ok) throw new Error(await getError(response));
-      setTiles((current) => current.filter((item) => item.id !== tile.id));
-      if (editingId === tile.id) { setEditingId(null); setDraft(emptyDraft); }
-      setNotice("Collection entry removed. The referenced image was preserved.");
+      const response = await fetch(
+        `/api/admin/tiles?id=${encodeURIComponent(tile.id)}`,
+        { method: "DELETE" },
+      );
+
+      if (!response.ok) {
+        throw new Error(await getError(response));
+      }
+
+      setTiles((current) =>
+        current.filter((item) => item.id !== tile.id),
+      );
+
+      setNotice(
+        "Collection removed. Its referenced image was preserved.",
+      );
     } catch (removeError) {
-      setError(removeError instanceof Error ? removeError.message : "Collection could not be removed.");
+      setError(
+        removeError instanceof Error
+          ? removeError.message
+          : "Collection could not be removed.",
+      );
+    } finally {
+      setBusyId(null);
     }
   }
 
-  const inputClass = "min-h-11 w-full rounded border border-black/15 bg-white px-3 text-sm";
-
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,.85fr)]">
-      <section className="rounded border border-[var(--gold)]/40 bg-white p-4 sm:p-6">
-        <h2 className="font-serif text-2xl font-bold text-[var(--maroon)]">Featured collections</h2>
-        <p className="mt-1 text-sm text-black/60">Collection links use the selected category&apos;s existing URL.</p>
-        <div className="mt-5 grid gap-3">
-          {tiles.map((tile) => (
-            <article key={tile.id} className="flex items-center gap-3 rounded border border-black/10 p-3">
-              {tile.image && <span className="relative h-16 w-14 flex-none overflow-hidden rounded bg-[var(--ivory)]"><Image src={tile.image} alt="" fill sizes="56px" className="object-cover" /></span>}
-              <div className="min-w-0 flex-1"><h3 className="truncate font-semibold">{tile.label}</h3><p className="text-xs text-black/55">Order {tile.sortOrder}</p></div>
-              <button type="button" onClick={() => edit(tile)} className="min-h-9 rounded border border-[var(--maroon)] px-3 text-sm text-[var(--maroon)]">Edit</button>
-            </article>
-          ))}
-          {!tiles.length && <p className="rounded bg-[var(--ivory)] p-5 text-sm text-black/60">No collection tiles configured yet.</p>}
+    <div className="space-y-5">
+      {/* HEADER */}
+      <section className="overflow-hidden rounded-2xl border border-[var(--gold)]/40 bg-white shadow-sm">
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--maroon)]">
+              Storefront management
+            </p>
+
+            <h2 className="mt-1 font-serif text-2xl font-bold text-[var(--maroon)]">
+              Featured collections
+            </h2>
+
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-black/60">
+              Manage the collection tiles displayed on your public
+              homepage. Select a category, upload an image and arrange
+              the display order.
+            </p>
+          </div>
+
+          <Link
+            href="/admin/tiles/new"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--maroon)] px-5 text-sm font-bold text-white transition hover:opacity-90"
+          >
+            <Plus size={17} />
+            Add collection
+          </Link>
         </div>
+
+        <div className="grid gap-3 border-t border-black/10 bg-[var(--ivory)]/50 p-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-black/5 bg-white p-3">
+            <p className="text-xs text-black/50">Total collections</p>
+            <p className="mt-1 text-xl font-bold text-[var(--maroon)]">
+              {tiles.length}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-black/5 bg-white p-3">
+            <p className="text-xs text-black/50">With images</p>
+            <p className="mt-1 text-xl font-bold text-green-700">
+              {tiles.filter((tile) => Boolean(tile.image)).length}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-black/5 bg-white p-3">
+            <p className="text-xs text-black/50">Category linked</p>
+            <p className="mt-1 text-xl font-bold text-[var(--maroon)]">
+              {tiles.filter((tile) => Boolean(tile.categoryId)).length}
+            </p>
+          </div>
+        </div>
+
+        {(error || notice) && (
+          <div className="space-y-2 px-5 pb-5 sm:px-6">
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+              >
+                {error}
+              </p>
+            )}
+
+            {notice && (
+              <p
+                role="status"
+                className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900"
+              >
+                {notice}
+              </p>
+            )}
+          </div>
+        )}
       </section>
 
-      <form onSubmit={save} className="grid gap-4 rounded border border-[var(--gold)]/40 bg-white p-4 sm:p-6">
-        <div><p className="text-xs font-semibold uppercase tracking-[.15em] text-[var(--maroon)]">{editingId ? "Edit collection" : "New collection"}</p><h2 className="mt-1 font-serif text-2xl font-bold text-[var(--maroon)]">Collection details</h2></div>
-        {error && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        {notice && <p role="status" className="rounded bg-green-50 p-3 text-sm text-green-900">{notice}</p>}
-        <label className="grid gap-1.5 text-sm font-medium">Label
-          <input required value={draft.label} maxLength={160} onChange={(event) => setDraft((current) => ({ ...current, label: event.target.value }))} className={inputClass} />
-        </label>
-        <label className="grid gap-1.5 text-sm font-medium">Existing category URL
-          <select value={draft.categoryId ?? ""} onChange={(event) => setDraft((current) => ({ ...current, categoryId: event.target.value || null }))} className={inputClass}>
-            <option value="">No category link</option>
-            {categories.map((category) => <option key={category.id} value={category.id} disabled={!category.isActive}>{category.parentId ? "— " : ""}{category.name}{category.isActive ? "" : " (archived)"}</option>)}
-          </select>
-        </label>
-        <label className="grid gap-1.5 text-sm font-medium">Image path or Cloudinary URL
-          <input value={draft.image ?? ""} onChange={(event) => setDraft((current) => ({ ...current, image: event.target.value || null }))} className={inputClass} placeholder="/images/tiles/example.webp" />
-        </label>
-        {draft.image && <div className="relative aspect-[4/3] overflow-hidden rounded bg-[var(--ivory)]"><Image src={draft.image} alt="" fill sizes="420px" className="object-cover" /></div>}
-        <ImageUpload onUploaded={(url) => setDraft((current) => ({ ...current, image: url }))} />
-        <MediaPicker onSelect={selectMedia} />
-        <label className="grid gap-1.5 text-sm font-medium">Sort order
-          <input type="number" min="0" value={draft.sortOrder} onChange={(event) => setDraft((current) => ({ ...current, sortOrder: Number(event.target.value) }))} className={inputClass} />
-        </label>
-        <div className="flex flex-wrap gap-2 border-t border-black/10 pt-4">
-          <button disabled={busy} className="min-h-11 rounded bg-[var(--maroon)] px-5 font-semibold text-white disabled:opacity-50">{busy ? "Saving..." : "Save collection"}</button>
-          {editingId && <button type="button" onClick={() => {
-            const tile = tiles.find((item) => item.id === editingId);
-            if (tile) void remove(tile);
-          }} className="min-h-11 rounded border border-red-700 px-4 text-sm text-red-800">Remove</button>}
-          <button type="button" onClick={() => { setEditingId(null); setDraft(emptyDraft); setError(""); setNotice(""); }} className="min-h-11 rounded border border-black/20 px-4 text-sm">New</button>
+      {/* COLLECTION LIST */}
+      <section className="overflow-hidden rounded-2xl border border-[var(--gold)]/40 bg-white shadow-sm">
+        <div className="border-b border-black/10 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-serif text-xl font-bold text-[var(--maroon)]">
+                Collection list
+              </h3>
+
+              <p className="mt-1 text-xs text-black/50">
+                Edit or remove your homepage collections.
+              </p>
+            </div>
+
+            <span className="rounded-full bg-[var(--ivory)] px-3 py-1 text-xs font-bold text-[var(--maroon)]">
+              {tiles.length} items
+            </span>
+          </div>
+
+          <div className="relative mt-4">
+            <Search
+              size={17}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40"
+            />
+
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search collections..."
+              className={`${inputClass} pl-10`}
+            />
+          </div>
         </div>
-      </form>
+
+        <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-2">
+          {filteredTiles.map((tile, index) => (
+            <article
+              key={tile.id}
+              className="overflow-hidden rounded-xl border border-black/10 transition hover:border-[var(--gold)] hover:shadow-sm"
+            >
+              <div className="grid gap-3 p-3 sm:grid-cols-[130px_minmax(0,1fr)]">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[var(--ivory)]">
+                  {tile.image ? (
+                    <Image
+                      src={tile.image}
+                      alt={tile.label}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 130px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-black/30">
+                      <ImagePlus size={30} />
+                    </div>
+                  )}
+
+                  <span className="absolute left-2 top-2 rounded-md bg-black/65 px-2 py-1 text-[10px] font-bold text-white">
+                    #{index + 1}
+                  </span>
+                </div>
+
+                <div className="flex min-w-0 flex-col justify-between gap-3">
+                  <div>
+                    <h4 className="truncate text-sm font-bold text-[var(--charcoal)]">
+                      {tile.label || "Untitled collection"}
+                    </h4>
+
+                    <p className="mt-1 flex items-center gap-1 text-xs text-black/55">
+                      <FolderOpen size={13} />
+                      <span className="truncate">
+                        {getCategoryName(tile.categoryId)}
+                      </span>
+                    </p>
+
+                    <p className="mt-2 text-[11px] text-black/40">
+                      <ArrowUpDown size={12} className="mr-1 inline" />
+                      Display order: {tile.sortOrder}
+                    </p>
+                  </div>
+
+                  <div className="flex justify-end gap-2 border-t border-black/10 pt-2">
+                    <Link
+                      href={`/admin/tiles/${encodeURIComponent(tile.id)}/edit`}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--maroon)] px-3 text-xs font-semibold text-[var(--maroon)] transition hover:bg-[var(--ivory)]"
+                    >
+                      <Pencil size={13} />
+                      Edit
+                    </Link>
+
+                    <button
+                      type="button"
+                      disabled={busyId !== null}
+                      onClick={() => void remove(tile)}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-black/10 px-3 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-40"
+                    >
+                      <Trash2 size={13} />
+                      {busyId === tile.id ? "Removing..." : "Remove"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+
+          {!filteredTiles.length && (
+            <div className="rounded-xl border border-dashed border-black/20 p-8 text-center lg:col-span-2">
+              <FolderOpen
+                size={32}
+                className="mx-auto text-black/25"
+              />
+
+              <p className="mt-3 text-sm font-bold text-black/60">
+                No collections found
+              </p>
+
+              <p className="mt-1 text-xs text-black/40">
+                Try a different search or create a new collection.
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
