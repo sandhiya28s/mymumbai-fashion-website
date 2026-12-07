@@ -6,7 +6,6 @@ export const websitePageOptions: { slug: WebsitePageSlug; label: string }[] = [
   { slug: "additional-service", label: "Additional Services" },
   { slug: "services", label: "Services" },
   { slug: "blog", label: "Blog" },
-
 ];
 
 export type WebsitePageSection = {
