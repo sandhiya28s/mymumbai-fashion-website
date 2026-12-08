@@ -47,23 +47,23 @@ export default async function Blog() {
   return (
     <main className="min-h-screen bg-[#faf9f6]">
       {/* Hero */}
-      <section className="bg-[#172c25] px-6 py-20 text-center text-white md:py-28">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-[#d6b77a]">
+      <section className="bg-[#172c25] px-4 py-12 text-center text-white sm:px-6 sm:py-16 md:py-28">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#d6b77a] sm:mb-4 sm:text-sm sm:tracking-[0.3em]">
           MyMumbai Journal
         </p>
 
-        <h1 className="text-4xl font-bold md:text-6xl">
+        <h1 className="text-3xl font-bold sm:text-4xl md:text-6xl">
           Stories, Style & Inspiration
         </h1>
 
-        <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-white/75 md:text-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/75 sm:mt-6 sm:text-base sm:leading-8 md:text-lg">
           Discover fashion inspiration, traditional collections,
           lifestyle ideas and stories from MyMumbai.
         </p>
       </section>
 
       {/* Blog posts */}
-      <section className="mx-auto max-w-7xl px-5 py-16 md:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-5 sm:py-16 md:px-8">
         <div className="mb-10">
           <p className="text-sm font-semibold uppercase tracking-widest text-[#a47c42]">
             Explore our articles

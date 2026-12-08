@@ -103,19 +103,19 @@ export default function ProductPurchase({ name, slug, sku, sizes, unitPrice, ima
 
       <p role="alert" className="mt-2 min-h-5 text-sm text-red-700">{error}</p>
 
-      <div className="mt-3 flex flex-wrap gap-3">
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <button
           type="button"
           onClick={add}
           disabled={!canBuy}
-          className="rounded bg-[var(--maroon)] px-6 py-3 font-semibold text-white disabled:opacity-50"
+          className="min-h-11 w-full rounded bg-[var(--maroon)] px-6 py-3 font-semibold text-white disabled:opacity-50 sm:w-auto"
         >
           Add to Cart
         </button>
         <button
           type="button"
           onClick={enquire}
-          className="rounded bg-[#25d366] px-6 py-3 font-semibold text-[#08331a]"
+          className="min-h-11 w-full rounded bg-[#25d366] px-6 py-3 font-semibold text-[#08331a] sm:w-auto"
         >
           Enquire on WhatsApp
         </button>

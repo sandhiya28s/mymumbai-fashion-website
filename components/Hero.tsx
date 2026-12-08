@@ -23,7 +23,7 @@ export default function Hero({
   buttonText = "Shop Now",
 }: Props) {
   return (
-    <section className="home-hero relative isolate min-h-[430px] overflow-hidden bg-[var(--maroon)] text-white md:min-h-[500px]">
+    <section className="home-hero relative isolate min-h-[380px] overflow-hidden bg-[var(--maroon)] text-white sm:min-h-[430px] md:min-h-[500px]">
       {image && (
         <Image
           src={image}
@@ -35,15 +35,15 @@ export default function Hero({
         />
       )}
       <div className="home-hero-overlay absolute inset-0" />
-      <div className="relative mx-auto flex min-h-[430px] max-w-7xl items-center px-5 py-12 md:min-h-[500px] md:px-8">
+      <div className="relative mx-auto flex min-h-[380px] max-w-7xl items-center px-4 py-10 sm:min-h-[430px] sm:px-5 sm:py-12 md:min-h-[500px] md:px-8">
         <div className="home-hero-copy max-w-2xl">
-          <p className="home-hero-brand mb-3 text-xs font-semibold uppercase tracking-[.24em] md:text-sm text-[var(--gold)]">
+          <p className="home-hero-brand mb-3 text-xs font-semibold uppercase tracking-[.2em] sm:tracking-[.24em] md:text-sm text-[var(--gold)]">
             {eyebrow}
           </p>
-          <h1 className="max-w-2xl font-serif text-4xl font-semibold leading-[1.08] md:text-6xl">{heading}</h1>
+          <h1 className="max-w-2xl font-serif text-3xl font-semibold leading-[1.1] sm:text-4xl md:text-6xl md:leading-[1.08]">{heading}</h1>
           <p className="mt-4 max-w-xl text-sm leading-6 text-white/90 md:text-base md:leading-7">{description}</p>
           {(title || subtitle) && (
-            <div className="home-hero-promotion mt-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--gold)]/30 bg-[var(--gold)]/10">
+            <div className="home-hero-promotion mt-5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 rounded-full border border-[var(--gold)]/30 bg-[var(--gold)]/10">
               {title && <span className="font-semibold text-sm md:text-base">{title}</span>}
               {subtitle && <span className="text-sm md:text-base text-white/80">{subtitle}</span>}
             </div>

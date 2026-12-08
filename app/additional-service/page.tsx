@@ -42,14 +42,14 @@ export default async function AdditionalServicePage({
   if (page) return <WebsitePageView page={page} />;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-[var(--charcoal)]/70">
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-y-1 text-xs text-[var(--charcoal)]/70 sm:text-sm">
         <Link href="/" className="underline-offset-4 hover:underline">Home</Link>
         <span aria-hidden="true" className="px-2">/</span>
         <span aria-current="page">Additional Service</span>
       </nav>
       <header className="mt-5 max-w-3xl">
-        <h1 className="font-serif text-4xl font-bold text-[var(--maroon)]">Additional Services</h1>
+        <h1 className="font-serif text-3xl font-bold text-[var(--maroon)] sm:text-4xl">Additional Services</h1>
         <p className="mt-3 leading-7 text-[var(--charcoal)]/80">
           MyMumbai Fashion &amp; Designs is a wholesale and retail showroom offering textiles,
           tailoring, florist, pooja and cash-and-carry services.

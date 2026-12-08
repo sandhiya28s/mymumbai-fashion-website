@@ -78,22 +78,22 @@ export default async function BlogArticle({ params }: BlogPageProps) {
   return (
     <main className="min-h-screen bg-[#faf9f6]">
       {/* Article header */}
-      <section className="bg-[#172c25] px-5 py-16 text-center text-white md:py-24">
+      <section className="bg-[#172c25] px-4 py-10 text-center text-white sm:px-5 sm:py-16 md:py-24">
         <div className="mx-auto max-w-4xl">
           <Link
             href="/blog"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-white/70 transition hover:text-[#d6b77a]"
+            className="mb-6 inline-flex min-h-10 items-center gap-2 text-sm text-white/70 transition hover:text-[#d6b77a] sm:mb-8"
           >
             ← Back to Blog
           </Link>
 
           {post.categoryName && (
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-[#d6b77a]">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#d6b77a] sm:mb-4 sm:tracking-[0.25em]">
               {post.categoryName}
             </p>
           )}
 
-          <h1 className="text-3xl font-bold leading-tight md:text-5xl">
+          <h1 className="text-2xl font-bold leading-tight sm:text-3xl md:text-5xl">
             {post.title}
           </h1>
 

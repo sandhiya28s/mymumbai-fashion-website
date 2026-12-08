@@ -124,8 +124,8 @@ export default async function ShopPage({ searchParams }: Props) {
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-[var(--charcoal)]/70">
+    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-y-1 text-xs text-[var(--charcoal)]/70 sm:text-sm">
         <Link href="/" className="underline-offset-4 hover:underline">Home</Link>
         <span aria-hidden="true" className="px-2">/</span>
         <span aria-current="page">Shop</span>
@@ -133,7 +133,7 @@ export default async function ShopPage({ searchParams }: Props) {
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-4xl font-bold text-[var(--maroon)]">Shop</h1>
+          <h1 className="font-serif text-3xl font-bold text-[var(--maroon)] sm:text-4xl">Shop</h1>
           <p className="mt-2 text-sm text-[var(--charcoal)]/75">
             {selectedCategory ? `Browsing ${selectedCategory.name}` : "Browse the MyMumbai collection"}
           </p>
@@ -189,7 +189,7 @@ export default async function ShopPage({ searchParams }: Props) {
       )}
 
       {productRows.length > 0 ? (
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {productRows.map((product) => {
             return (
               <Link
@@ -236,7 +236,7 @@ export default async function ShopPage({ searchParams }: Props) {
       ) : null}
 
       {pageCount > 1 && (
-        <nav aria-label="Shop pages" className="mt-8 flex items-center justify-center gap-4">
+        <nav aria-label="Shop pages" className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           {page > 1 && (
             <Link href={pageHref(page - 1)} className="inline-flex min-h-11 items-center rounded border border-[var(--maroon)] px-4 text-[var(--maroon)]">
               Previous

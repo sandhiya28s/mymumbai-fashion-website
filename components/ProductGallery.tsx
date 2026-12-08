@@ -32,7 +32,7 @@ export default function ProductGallery({ name, images }: Props) {
         />
       </div>
       {images.length > 1 && (
-        <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-6">
+        <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6">
           {images.map((image, index) => (
             <button
               key={image}

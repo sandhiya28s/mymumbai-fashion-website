@@ -5,12 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Phone, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ChevronDown, Phone, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { MenuCategory } from "@/lib/getMenu";
 import type { TopNavItem } from "@/lib/navigation-config";
 
 type Props = {
   navItems: TopNavItem[];
+  categories: MenuCategory[];
   open: boolean;
   onClose: () => void;
 };
@@ -20,10 +22,50 @@ function isNavItemActive(item: TopNavItem, pathname: string): boolean {
   return item.matchSlugs?.some((slug) => pathname === `/${slug}`) ?? false;
 }
 
-export default function MobileDrawer({ navItems, open, onClose }: Props) {
+export default function MobileDrawer({ navItems, categories, open, onClose }: Props) {
   const pathname = usePathname();
   const drawerRef = useRef<HTMLElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
+
+  const sublinksByKey = useMemo(() => {
+    const bySlug = new Map<string, { id: string; name: string; slug: string; children?: MenuCategory["children"] }>();
+    for (const cat of categories) {
+      bySlug.set(cat.slug, cat);
+      for (const child of cat.children) {
+        bySlug.set(child.slug, child);
+      }
+    }
+
+    const map = new Map<string, { id: string; name: string; href: string }[]>();
+    for (const item of navItems) {
+      const direct = bySlug.get(item.key);
+      if (direct?.children && direct.children.length > 0) {
+        map.set(
+          item.key,
+          direct.children.map((c) => ({ id: c.id, name: c.name, href: `/${c.slug}` })),
+        );
+        continue;
+      }
+
+      const matched: { id: string; name: string; href: string }[] = [];
+      const seen = new Set<string>();
+      for (const slug of item.matchSlugs ?? []) {
+        if (slug === item.key) continue;
+        const cat = bySlug.get(slug);
+        if (cat && !seen.has(cat.slug)) {
+          seen.add(cat.slug);
+          matched.push({ id: cat.id, name: cat.name, href: `/${cat.slug}` });
+        }
+      }
+      map.set(item.key, matched);
+    }
+    return map;
+  }, [categories, navItems]);
+
+  function toggleCategory(key: string) {
+    setExpandedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -149,20 +191,65 @@ export default function MobileDrawer({ navItems, open, onClose }: Props) {
             >
               {navItems.map((item) => {
                 const isActive = isNavItemActive(item, pathname);
+                const sublinks = sublinksByKey.get(item.key) ?? [];
+                const hasSublinks = sublinks.length > 0;
+                const isExpanded = Boolean(expandedKeys[item.key]);
 
                 return (
                   <div key={item.key} className="mobile-nav-category">
-                    <Link
-                      href={item.href}
-                      onClick={onClose}
-                      className="mobile-nav-link flex min-h-12 items-center justify-between px-1"
-                      data-active={isActive || undefined}
-                      aria-current={
-                        pathname === item.href ? "page" : undefined
-                      }
-                    >
-                      <span>{item.label}</span>
-                    </Link>
+                    <div className="flex items-center justify-between gap-1">
+                      <Link
+                        href={item.href}
+                        onClick={onClose}
+                        className="mobile-nav-link flex min-h-12 flex-1 items-center px-1"
+                        data-active={isActive || undefined}
+                        aria-current={
+                          pathname === item.href ? "page" : undefined
+                        }
+                      >
+                        <span>{item.label}</span>
+                      </Link>
+                      {hasSublinks && (
+                        <button
+                          type="button"
+                          onClick={() => toggleCategory(item.key)}
+                          aria-expanded={isExpanded}
+                          aria-label={`Toggle ${item.label} subcategories`}
+                          className="mobile-nav-accordion-trigger grid min-h-12 min-w-11 shrink-0 place-items-center rounded text-[var(--charcoal)]"
+                        >
+                          <ChevronDown
+                            size={18}
+                            aria-hidden="true"
+                            className={`transition-transform duration-200 ${
+                              isExpanded ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                      )}
+                    </div>
+
+                    {hasSublinks && isExpanded && (
+                      <div className="mobile-nav-accordion-body px-2 pb-2 pt-1">
+                        <Link
+                          href={item.href}
+                          onClick={onClose}
+                          className="mobile-nav-sublink mobile-nav-sublink-all flex min-h-10 items-center px-2"
+                        >
+                          All {item.label}
+                        </Link>
+                        {sublinks.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            href={sub.href}
+                            onClick={onClose}
+                            className="mobile-nav-sublink flex min-h-10 items-center px-2"
+                            data-active={pathname === sub.href || undefined}
+                          >
+                            {sub.name}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 );
               })}

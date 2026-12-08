@@ -4,8 +4,8 @@ import type { WebsitePageContent } from "@/lib/website-pages";
 
 export default function WebsitePageView({ page }: { page: WebsitePageContent }) {
   return (
-    <article className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <nav aria-label="Breadcrumb" className="mb-5 text-sm text-[var(--charcoal)]/70">
+    <article className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-y-1 text-xs text-[var(--charcoal)]/70 sm:mb-5 sm:text-sm">
         <Link href="/" className="underline-offset-4 hover:underline">Home</Link>
         <span aria-hidden="true" className="px-2">/</span>
         <span aria-current="page">{page.title}</span>
@@ -16,7 +16,7 @@ export default function WebsitePageView({ page }: { page: WebsitePageContent }) 
         </div>
       )}
       <header className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-bold text-[var(--maroon)]">{page.title}</h1>
+        <h1 className="font-serif text-3xl font-bold text-[var(--maroon)] sm:text-4xl">{page.title}</h1>
         {page.description && <p className="mt-3 whitespace-pre-line leading-7 text-[var(--charcoal)]/80">{page.description}</p>}
       </header>
       <div className="mt-8 grid gap-5">

@@ -529,7 +529,7 @@ function NavContent({
             </nav>
 
             {/* Right utility actions */}
-            <div className="ml-auto flex shrink-0 items-center gap-2.5 sm:gap-3">
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
               <ThemeToggle />
 
               <CartButton className="group relative inline-flex h-[34px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-[var(--maroon)] bg-[#f3e4c8] px-2.5 py-1 text-xs font-semibold text-[var(--maroon)] shadow-sm transition-all duration-200 hover:border-[var(--maroon)] hover:bg-[var(--maroon)] hover:text-white hover:shadow-md" />
@@ -591,6 +591,7 @@ function NavContent({
         {/* Mobile navigation drawer */}
         <MobileDrawer
           navItems={navItems}
+          categories={categories}
           open={mobileOpen}
           onClose={closeMobile}
         />

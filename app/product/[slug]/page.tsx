@@ -99,18 +99,18 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }} />
-      <article className="mx-auto max-w-7xl px-4 py-10">
-        <nav aria-label="Breadcrumb" className="mb-5 text-sm text-[var(--charcoal)]/70">
+      <article className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+        <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-y-1 text-xs text-[var(--charcoal)]/70 sm:mb-5 sm:text-sm">
           <Link href="/" className="underline-offset-4 hover:underline">Home</Link>
           <span aria-hidden="true" className="px-2">/</span>
           <Link href={`/${product.categorySlug}`} className="underline-offset-4 hover:underline">{product.categoryName}</Link>
           <span aria-hidden="true" className="px-2">/</span>
-          <span aria-current="page">{product.name}</span>
+          <span aria-current="page" className="break-words">{product.name}</span>
         </nav>
-        <div className="grid gap-8 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 md:gap-8">
           <ProductGallery name={product.name} images={product.images} />
-          <div>
-            <h1 className="font-serif text-4xl font-bold text-[var(--maroon)]">{product.name}</h1>
+          <div className="min-w-0">
+            <h1 className="font-serif text-2xl font-bold text-[var(--maroon)] sm:text-3xl md:text-4xl">{product.name}</h1>
             {product.ribbon && (
               <p className="mt-3 inline-block bg-[var(--maroon)] px-3 py-1 text-sm text-white">
                 {product.ribbon}
@@ -134,11 +134,11 @@ export default async function ProductPage({ params }: Props) {
         </div>
 
         {relatedProducts.length > 0 && (
-          <section aria-labelledby="related-products-heading" className="mt-14">
-            <h2 id="related-products-heading" className="font-serif text-3xl font-semibold text-[var(--maroon)]">
+          <section aria-labelledby="related-products-heading" className="mt-10 sm:mt-14">
+            <h2 id="related-products-heading" className="font-serif text-2xl font-semibold text-[var(--maroon)] sm:text-3xl">
               More in {product.categoryName}
             </h2>
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-4 md:grid-cols-4">
               {relatedProducts.map((related) => (
                 <Link key={related.slug} href={`/product/${related.slug}`} className="overflow-hidden rounded border border-[var(--gold)]/40 bg-white">
                   <div className="relative aspect-[4/5] bg-[var(--ivory)]">

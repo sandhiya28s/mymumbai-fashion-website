@@ -543,26 +543,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 @media (max-width:767px) {
   .header-announcement-inner {
-    flex-direction:column;
-    min-height:auto;
-    gap:6px;
-    padding:8px 12px;
+    flex-direction:row;
+    flex-wrap:wrap;
+    min-height:30px;
+    gap:4px 10px;
+    padding:4px 12px;
+    justify-content:center;
     text-align:center;
   }
-  .announcement-message { justify-content:center; font-size:.72rem; letter-spacing:.02em; }
-  .announcement-details { flex-wrap:wrap; justify-content:center; gap:4px 12px; font-size:.66rem; }
-  .announcement-detail-link,.announcement-login { min-height:26px; }
-  .header-main-inner { min-height:66px; }
-  .header-main-surface[data-scrolled="true"] .header-main-inner { min-height:60px; }
-  .header-logo { width:126px; height:54px; }
-  .header-main-surface[data-scrolled="true"] .header-logo { width:118px; height:50px; }
-  .mobile-category-navigation-inner { padding:.42rem .75rem; gap:6px; }
-  .mobile-category-navigation .header-nav-link { min-height:38px; padding-inline:12px; font-size:11px; }
+  .announcement-message { justify-content:center; font-size:.68rem; letter-spacing:.02em; gap:.45rem; }
+  .announcement-details { flex-wrap:wrap; justify-content:center; gap:2px 10px; font-size:.65rem; }
+  .announcement-detail-link,.announcement-login { min-height:24px; }
+  .header-main-inner { min-height:58px; padding-inline:.75rem; gap:.5rem; }
+  .header-main-surface[data-scrolled="true"] .header-main-inner { min-height:54px; }
+  .header-logo { width:108px; height:46px; }
+  .header-main-surface[data-scrolled="true"] .header-logo { width:100px; height:42px; }
+  .mobile-category-navigation-inner { padding:.35rem .65rem; gap:4px; }
+  .mobile-category-navigation .header-nav-link { min-height:36px; padding-inline:10px; font-size:11px; }
   .subcategory-navigation-inner { gap:6px; padding:6px 12px; }
   .subcategory-visible-pills { overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
   .subcategory-visible-pills::-webkit-scrollbar { display:none; }
   .subcategory-more-button { min-height:36px; padding-inline:.75rem; }
-  .subcategory-more-menu { grid-template-columns:1fr; }
+  .subcategory-more-menu { grid-template-columns:1fr; max-width:calc(100vw - 1.5rem); }
 }
 .home-hero-overlay {
   background:linear-gradient(90deg,rgba(23,12,12,.82) 0%,rgba(23,12,12,.58) 48%,rgba(23,12,12,.16) 100%);
@@ -984,16 +986,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 @media (max-width:639px) {
   .home-section-heading { align-items:flex-start; flex-direction:column; gap:.6rem; }
+  .home-category-grid { gap:.65rem; }
+  .home-category-copy { min-height:4.5rem; padding:.65rem .7rem .7rem; }
+  .home-category-name { font-size:.9rem; padding-right:1.5rem; }
+  .home-product-grid { gap:.75rem .65rem; }
+  .home-product-details { padding:.65rem .65rem .85rem; }
+  .home-product-name { font-size:.78rem; min-height:2.4rem; }
   .home-featured-grid { gap:.65rem; }
   .home-featured-copy { padding:.75rem; }
   .home-promo-card { min-height:170px; }
-  .home-promo-image { width:32%; min-width:6.25rem; }
-  .home-promo-content { padding:.8rem; }
+  .home-promo-image { width:32%; min-width:5.5rem; }
+  .home-promo-content { padding:.75rem; }
   .home-promo-eyebrow { font-size:.58rem; letter-spacing:.1em; }
   .home-promo-description { font-size:.7rem; }
   .home-gallery-grid { gap:.55rem; }
   .home-gallery-caption { right:.55rem; bottom:.55rem; left:.55rem; }
   .home-gallery-caption strong { font-size:.82rem; }
+  .category-product-body { padding:.65rem .65rem .75rem; }
+  .category-product-name { font-size:.82rem; }
+  .category-sort-pill { padding:.3rem .7rem; font-size:.74rem; }
 }
 @media (min-width:1280px) {
   .home-category-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
@@ -3210,92 +3221,13 @@ button {
   letter-spacing: 1.5px;
 }
 
-/* MOBILE */
-
-@media (max-width: 768px) {
-  .home-story-section {
-    padding: 55px 20px;
-  }
-
-  .home-story-container {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .home-story-image-wrap {
-    min-height: 390px;
-  }
-
-  .home-story-content {
-    padding: 0;
-  }
-
-  .home-story-content .home-section-title {
-    font-size: 30px;
-  }
-
-  .home-story-lead {
-    font-size: 15px;
-  }
-
-  .home-story-bottom {
-    margin-top: 35px;
-    font-size: 9px;
-  }
-}
-
-@media (max-width: 420px) {
-  .home-story-image-wrap {
-    min-height: 320px;
-  }
-
-  .home-story-actions {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 20px;
-  }
-}
 .home-story-image-wrap {
   position: relative;
-  min-height: 400px; /* Previously 530px */
+  min-height: 400px;
   max-width: 520px;
   width: 100%;
   overflow: hidden;
   border-radius: 5px;
-}
-.home-story-container {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 0.9fr 1fr;
-  align-items: center;
-  gap: 50px;
-}
-@media (max-width: 768px) {
-  .home-story-image-wrap {
-    max-width: 100%;
-    min-height: 320px;
-  }
-}
-.home-story-lead {
-  margin-bottom: 0;
-  line-height: 1.7;
-}
-
-.home-story-body {
-  margin-top: 10px; /* Reduce paragraph gap */
-  margin-bottom: 0;
-  line-height: 1.7;
-}
-
-.home-story-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 22px;
-  margin-top: 18px; /* Previously 32px */
-}
-.home-story-image-wrap {
   transform: translateY(-20px);
 }
 .home-story-container {
@@ -3307,6 +3239,87 @@ button {
   align-items: center;
   justify-content: center;
   gap: 55px;
+}
+.home-story-lead {
+  margin-bottom: 0;
+  line-height: 1.7;
+}
+
+.home-story-body {
+  margin-top: 10px;
+  margin-bottom: 0;
+  line-height: 1.7;
+}
+
+.home-story-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 18px;
+}
+
+@media (max-width: 900px) {
+  .home-story-container {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .home-story-image-wrap {
+    max-width: 100%;
+    min-height: 340px;
+    transform: none;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .home-story-section {
+    padding: 40px 16px;
+  }
+
+  .home-story-container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .home-story-image-wrap {
+    max-width: 100%;
+    min-height: 300px;
+    transform: none;
+  }
+
+  .home-story-content {
+    padding: 0;
+  }
+
+  .home-story-content .home-section-title {
+    font-size: 28px;
+  }
+
+  .home-story-lead {
+    font-size: 15px;
+  }
+
+  .home-story-bottom {
+    margin-top: 28px;
+    font-size: 9px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .home-story-image-wrap {
+    min-height: 260px;
+  }
+
+  .home-story-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
 }
 /* Reduce space in Why Choose section */
 #why-choose .home-reasons-title {
@@ -3665,43 +3678,6 @@ button {
   font-size: 12px;
 }
 
-@media (max-width: 760px) {
-  .home-contact-section {
-    padding: 45px 18px;
-  }
-
-  .home-contact-inner {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .home-contact-details {
-    grid-template-columns: 1fr 1fr;
-    gap: 18px 12px;
-  }
-
-  .home-contact-form-wrap {
-    padding: 22px 18px;
-  }
-}
-
-@media (max-width: 480px) {
-  .home-contact-details {
-    grid-template-columns: 1fr;
-  }
-
-  .home-contact-form {
-    grid-template-columns: 1fr;
-  }
-
-  .home-contact-full {
-    grid-column: auto;
-  }
-
-  .home-contact-submit {
-    width: 100%;
-  }
-}
 .home-contact-form-wrap {
   padding: 22px 26px;
 }
@@ -3729,6 +3705,50 @@ button {
 
 .home-contact-submit {
   padding: 10px 20px;
+}
+
+@media (max-width: 900px) {
+  .home-contact-inner {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-contact-section {
+    padding: 36px 16px;
+  }
+
+  .home-contact-details {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 12px;
+  }
+
+  .home-contact-form-wrap {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-contact-details {
+    grid-template-columns: 1fr;
+  }
+
+  .home-contact-form {
+    grid-template-columns: 1fr;
+  }
+
+  .home-contact-full {
+    grid-column: auto;
+  }
+
+  .home-contact-form-wrap {
+    padding: 18px 14px;
+  }
+
+  .home-contact-submit {
+    width: 100%;
+  }
 }
 /* =====================================
    HOMEPAGE SECTION SPACING

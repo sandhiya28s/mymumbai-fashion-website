@@ -45,7 +45,7 @@ export default async function AdminPage() {
   return (
     <div>
       <p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--maroon)]">Store operations</p>
-      <h1 className="mt-1 font-serif text-4xl font-bold text-[var(--maroon)]">Dashboard</h1>
+      <h1 className="mt-1 font-serif text-3xl font-bold text-[var(--maroon)] sm:text-4xl">Dashboard</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-black/65">
         Review catalog and homepage content at a glance. Public links, product records and local image files remain unchanged unless you explicitly edit them.
       </p>

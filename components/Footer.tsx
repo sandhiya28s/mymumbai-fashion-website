@@ -26,7 +26,7 @@ export default function Footer() {
   return (
     <footer className="mt-2 w-full border-t border-[var(--gold)]/30 bg-[var(--maroon)] text-white">
       {/* MAIN FOOTER */}
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-4 px-6 py-3 sm:px-8 md:grid-cols-3 md:gap-6 md:py-4">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-8 md:grid-cols-3 md:gap-6 md:py-5">
 
         {/* COMPANY */}
         <div className="flex flex-col items-center text-center md:items-start md:text-left">
