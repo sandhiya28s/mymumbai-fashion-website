@@ -1047,8 +1047,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
   /* Keep country code and phone number side by side */
   .home-contact-section select {
-    width: auto;
-    max-width: 112px;
+    max-width: 58%;
     min-width: 0;
     flex-shrink: 0;
     box-sizing: border-box;

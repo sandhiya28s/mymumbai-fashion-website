@@ -26,36 +26,36 @@ export default function Footer() {
   return (
     <footer className="mt-2 w-full border-t border-[var(--gold)]/30 bg-[var(--maroon)] text-white">
       {/* MAIN FOOTER */}
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-8 md:grid-cols-3 md:gap-6 md:py-5">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-3 gap-2 px-3 py-4 sm:gap-4 sm:px-6 md:gap-6 md:px-8 md:py-5">
 
         {/* COMPANY */}
-        <div className="flex flex-col items-center text-center md:items-start md:text-left">
-          <div className="grid h-9 w-9 place-items-center rounded-full border border-[var(--gold)] text-lg font-semibold text-[var(--gold)]">
+        <div className="flex min-w-0 flex-col items-start text-left">
+          <div className="grid h-7 w-7 place-items-center rounded-full border border-[var(--gold)] text-sm font-semibold text-[var(--gold)] md:h-9 md:w-9 md:text-lg">
             M
           </div>
 
-          <h2 className="mt-2 text-sm font-semibold tracking-wide">
+          <h2 className="mt-1.5 text-[11px] font-semibold leading-tight tracking-wide sm:text-xs md:mt-2 md:text-sm">
             MyMumbai Fashion &amp; Designs
           </h2>
 
-          <p className="mt-1 text-xs leading-4 text-white/70">
+          <p className="mt-1 text-[10px] leading-3.5 text-white/70 md:text-xs md:leading-4">
             Where Fashion Makes A Difference
           </p>
         </div>
 
         {/* MENU */}
-        <div className="flex flex-col items-center text-center md:items-start md:text-left">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--gold)]">
+        <div className="flex min-w-0 flex-col items-start text-left">
+          <h2 className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--gold)] sm:text-[11px] md:mb-2 md:text-xs md:tracking-[0.16em]">
             Menu
           </h2>
 
-          <nav aria-label="Footer navigation">
-            <ul className="flex flex-col items-center gap-0 md:items-start">
+          <nav aria-label="Footer navigation" className="w-full min-w-0">
+            <ul className="flex flex-col items-start gap-0.5 md:gap-0">
               {orderedLinks.map((item) => (
-                <li key={item.href}>
+                <li key={item.href} className="w-full min-w-0">
                   <Link
                     href={item.href}
-                    className="text-xs leading-5 text-white/75 transition-colors duration-200 hover:text-[var(--gold)]"
+                    className="block break-words text-[10px] leading-4 text-white/75 transition-colors duration-200 hover:text-[var(--gold)] sm:text-[11px] md:text-xs md:leading-5"
                   >
                     {item.label}
                   </Link>
@@ -63,10 +63,10 @@ export default function Footer() {
               ))}
 
               {/* BLOG LINK */}
-              <li>
+              <li className="w-full min-w-0">
                 <Link
                   href="/blog"
-                  className="text-xs leading-5 text-white/75 transition-colors duration-200 hover:text-[var(--gold)]"
+                  className="block break-words text-[10px] leading-4 text-white/75 transition-colors duration-200 hover:text-[var(--gold)] sm:text-[11px] md:text-xs md:leading-5"
                 >
                   Blog
                 </Link>
@@ -76,12 +76,12 @@ export default function Footer() {
         </div>
 
         {/* ADDRESS & CONTACT */}
-        <div className="flex flex-col items-center text-center md:items-start md:text-left">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--gold)]">
+        <div className="flex min-w-0 flex-col items-start text-left">
+          <h2 className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--gold)] sm:text-[11px] md:mb-2 md:text-xs md:tracking-[0.16em]">
             Address &amp; Contact
           </h2>
 
-          <address className="max-w-xs text-xs not-italic leading-5 text-white/75">
+          <address className="max-w-xs break-words text-[10px] not-italic leading-3.5 text-white/75 sm:text-[11px] md:text-xs md:leading-5">
             <a
               href={mapUrl}
               target="_blank"
@@ -92,10 +92,10 @@ export default function Footer() {
             </a>
           </address>
 
-          <div className="mt-2 flex flex-col gap-1 text-xs text-white/75">
+          <div className="mt-1.5 flex w-full min-w-0 flex-col gap-1 text-[10px] text-white/75 sm:text-[11px] md:mt-2 md:text-xs">
             <a
               href="tel:+60125610701"
-              className="transition-colors hover:text-[var(--gold)]"
+              className="break-words transition-colors hover:text-[var(--gold)]"
             >
               +60 12-561 0701
             </a>
@@ -112,7 +112,7 @@ export default function Footer() {
             href={mapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 inline-flex text-xs font-semibold text-[var(--gold)] transition-colors hover:text-white"
+            className="mt-1.5 inline-flex text-[10px] font-semibold text-[var(--gold)] transition-colors hover:text-white sm:text-[11px] md:mt-2 md:text-xs"
           >
             Get directions →
           </a>

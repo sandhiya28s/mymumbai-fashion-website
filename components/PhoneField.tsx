@@ -22,7 +22,7 @@ export default function PhoneField() {
           name="countryCode"
           aria-label="Country calling code"
           defaultValue="+60"
-          className="w-[115px] min-w-0 max-w-[45%] shrink-0 rounded-l bg-[var(--ivory)] px-2.5 py-3 text-xs sm:w-[220px] sm:max-w-[60%] sm:px-3 sm:text-sm"
+          className="w-[152px] min-w-0 max-w-[58%] shrink-0 rounded-l bg-[var(--ivory)] px-2 py-3 text-xs min-[360px]:w-[172px] sm:w-[220px] sm:max-w-[60%] sm:px-3 sm:text-sm"
         >
           {countryCodes.map(({ country, code, dialCode }) => (
             <option key={code} value={dialCode}>
