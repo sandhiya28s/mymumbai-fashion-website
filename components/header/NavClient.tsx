@@ -19,7 +19,7 @@ import {
 import type { MenuCategory } from "@/lib/getMenu";
 import type { TopNavItem } from "@/lib/navigation-config";
 import MobileDrawer from "./MobileDrawer";
-import ThemeToggle from "./ThemeToggle";
+
 
 type Props = {
   navItems: TopNavItem[];
@@ -529,11 +529,9 @@ function NavContent({
             </nav>
 
             {/* Right utility actions */}
-            <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-              <ThemeToggle />
+            <div className="ml-auto mr-0 flex shrink-0 items-center gap-1.5 sm:mr-14 sm:gap-2.5">
 
-              <CartButton className="group relative inline-flex h-[34px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-[var(--maroon)] bg-[#f3e4c8] px-2.5 py-1 text-xs font-semibold text-[var(--maroon)] shadow-sm transition-all duration-200 hover:border-[var(--maroon)] hover:bg-[var(--maroon)] hover:text-white hover:shadow-md" />
-
+              <CartButton className="group relative inline-flex h-[30px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-black bg-black px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:border-[var(--maroon)] hover:bg-[var(--maroon)] hover:text-white hover:shadow-md" />
               <button
                 type="button"
                 aria-label={

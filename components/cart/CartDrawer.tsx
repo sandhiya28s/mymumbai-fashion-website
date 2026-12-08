@@ -69,7 +69,7 @@ export default function CartDrawer() {
         aria-modal="true"
         aria-label="Shopping cart"
         aria-hidden={!isOpen}
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-200 ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-[360px] sm:max-w-[380px] lg:max-w-[320px] flex-col bg-white shadow-2xl transition-transform duration-200 ${
           isOpen ? "translate-x-0" : "invisible translate-x-full"
         }`}
       >
