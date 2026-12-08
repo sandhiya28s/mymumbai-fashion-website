@@ -254,16 +254,7 @@ export default function MobileDrawer({ navItems, categories, open, onClose }: Pr
                 );
               })}
 
-              <div className="mobile-drawer-quick-links mt-2 pt-2">
-                <Link
-                  href="/login"
-                  onClick={onClose}
-                  className="mobile-nav-link flex min-h-11 items-center px-1"
-                  data-active={pathname === "/login" || undefined}
-                >
-                  Admin Login
-                </Link>
-              </div>
+              
             </nav>
 
             <div className="mobile-drawer-contact shrink-0 p-5">
